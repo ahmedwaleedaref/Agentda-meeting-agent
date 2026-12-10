@@ -1,0 +1,142 @@
+[
+ {
+  "id": "TOY01a.A.dialog-act.toy.1",
+  "speaker": "A",
+  "starttime": "0.0",
+  "startwordid": "TOY01a.A.words10",
+  "endtime": "2.0",
+  "endwordid": "TOY01a.A.words15",
+  "text": "Okay , let's start the meeting .",
+  "label": "inf",
+  "attributes": {
+   "role": "PM",
+   "participant": "TOY001"
+  }
+ },
+ {
+  "id": "TOY01a.B.dialog-act.toy.2",
+  "speaker": "B",
+  "starttime": "2.5",
+  "startwordid": "TOY01a.B.words20",
+  "endtime": "6.0",
+  "endwordid": "TOY01a.B.words25",
+  "text": "The battery cover keeps falling off in testing .",
+  "label": "inf",
+  "attributes": {
+   "role": "ID",
+   "participant": "TOY002"
+  }
+ },
+ {
+  "id": "TOY01a.C.dialog-act.toy.3",
+  "speaker": "C",
+  "starttime": "6.2",
+  "startwordid": "TOY01a.C.words30",
+  "endtime": "9.0",
+  "endwordid": "TOY01a.C.words35",
+  "text": "Um <disfmarker> we could add a stronger clip .",
+  "label": "inf",
+  "attributes": {
+   "role": "ME",
+   "participant": "TOY003"
+  }
+ },
+ {
+  "id": "TOY01a.B.dialog-act.toy.5",
+  "speaker": "B",
+  "starttime": "12.2",
+  "startwordid": "TOY01a.B.words50",
+  "endtime": "14.0",
+  "endwordid": "TOY01a.B.words55",
+  "text": "Yeah .",
+  "label": "inf",
+  "attributes": {
+   "role": "ID",
+   "participant": "TOY002"
+  }
+ },
+ {
+  "id": "TOY01a.A.dialog-act.toy.4",
+  "speaker": "A",
+  "starttime": "9.5",
+  "startwordid": "TOY01a.A.words40",
+  "endtime": "12.0",
+  "endwordid": "TOY01a.A.words45",
+  "text": "Okay , so we go with the stronger clip .",
+  "label": "inf",
+  "attributes": {
+   "role": "PM",
+   "participant": "TOY001"
+  }
+ },
+ {
+  "id": "TOY01a.C.dialog-act.toy.6",
+  "speaker": "C",
+  "starttime": "14.5",
+  "startwordid": "TOY01a.C.words60",
+  "endtime": "18.0",
+  "endwordid": "TOY01a.C.words65",
+  "text": "And the case should be yellow , I think .",
+  "label": "inf",
+  "attributes": {
+   "role": "ME",
+   "participant": "TOY003"
+  }
+ },
+ {
+  "id": "TOY01a.A.dialog-act.toy.7",
+  "speaker": "A",
+  "starttime": "18.2",
+  "startwordid": "TOY01a.A.words70",
+  "endtime": "21.0",
+  "endwordid": "TOY01a.A.words75",
+  "text": "Right , yellow case then .",
+  "label": "inf",
+  "attributes": {
+   "role": "PM",
+   "participant": "TOY001"
+  }
+ },
+ {
+  "id": "TOY01a.A.dialog-act.toy.8",
+  "speaker": "A",
+  "starttime": "21.5",
+  "startwordid": "TOY01a.A.words80",
+  "endtime": "25.0",
+  "endwordid": "TOY01a.A.words85",
+  "text": "Bob , can you send the new drawings by Friday ?",
+  "label": "inf",
+  "attributes": {
+   "role": "PM",
+   "participant": "TOY001"
+  }
+ },
+ {
+  "id": "TOY01a.B.dialog-act.toy.9",
+  "speaker": "B",
+  "starttime": "25.2",
+  "startwordid": "TOY01a.B.words90",
+  "endtime": "26.0",
+  "endwordid": "TOY01a.B.words95",
+  "text": "Sure .",
+  "label": "inf",
+  "attributes": {
+   "role": "ID",
+   "participant": "TOY002"
+  }
+ },
+ {
+  "id": "TOY01a.A.dialog-act.toy.10",
+  "speaker": "A",
+  "starttime": "26.5",
+  "startwordid": "TOY01a.A.words100",
+  "endtime": "28.0",
+  "endwordid": "TOY01a.A.words105",
+  "text": "<vocalsound> Thanks everyone .",
+  "label": "inf",
+  "attributes": {
+   "role": "PM",
+   "participant": "TOY001"
+  }
+ }
+]

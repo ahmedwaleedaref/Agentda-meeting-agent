@@ -1,0 +1,27 @@
+[
+ {
+  "id": "TOY01a.toy.s.1",
+  "text": "The team discussed the battery cover and the case colour.",
+  "type": "abstract"
+ },
+ {
+  "id": "TOY01a.toy.s.2",
+  "text": "The battery cover falls off during testing.",
+  "type": "problems"
+ },
+ {
+  "id": "TOY01a.toy.s.3",
+  "text": "The remote will use a stronger clip for the battery cover.",
+  "type": "decisions"
+ },
+ {
+  "id": "TOY01a.toy.s.4",
+  "text": "The case will be yellow.",
+  "type": "decisions"
+ },
+ {
+  "id": "TOY01a.toy.s.5",
+  "text": "Bob will send the new drawings by Friday.",
+  "type": "actions"
+ }
+]
