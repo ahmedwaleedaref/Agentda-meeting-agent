@@ -1,0 +1,8 @@
+# LLM judge used by scripts/score.py. Kept separate so the judge stays fixed across extraction models.
+llm:
+  base_url: http://localhost:8000/v1
+  api_key_env: JUDGE_API_KEY
+  model: <judge-model-id>              # TODO: set the judge model
+  temperature: 0.0
+  max_tokens: 8
+prompt: prompts/judge/v001.md
