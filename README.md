@@ -7,23 +7,72 @@ and evaluates them against AMI gold annotations.
 v0: one dataset (AMI, test split), one pipeline (`standard`: a single zero-shot LLM call over
 the whole meeting), and an evaluator (LLM judge + greedy matching).
 
-## Setup
+How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 
-TODO
+## Tasks
+| ID | Title | Owner | Status |
+|----|-------|-------|--------|
+| [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator | `<owner>` | in progress — loaders done, evaluator not yet |
+| [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | `<owner>` | in progress — run scripts done, LLM client + pipeline not yet |
+
+New task: copy `tasks/_template/` to `tasks/<ID>-<slug>/` and add a row here.
+
+## Setup
+Requires [uv](https://docs.astral.sh/uv/) (Python ≥ 3.11). Do not use pip or a hand-made venv.
+```bash
+uv sync            # creates .venv/ and installs dependencies from uv.lock
+uv run pytest      # tests (no network)
+```
+API keys come from environment variables named in the config (`api_key_env`), never from files.
 
 ## Data
-
-TODO: `data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json`, built with
-`scripts/prepare_ami.py`; test split in `splits/ami.json`.
+Local only, not in git. One folder per meeting:
+```
+data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json
+```
+Built from the AMI corpus JSON files (one folder per file type) with:
+```bash
+uv run python scripts/prepare_ami.py --src <ami-corpus folder> --dst data/AMI
+```
+The test split (20 meetings) is in `splits/ami.json`. See [concepts/ami-data-model.md](concepts/ami-data-model.md).
 
 ## Run
+**1. Predict** (calls the extraction model):
+```bash
+uv run python scripts/predict.py --config tasks/B-standard-baseline/experiments/exp01_zero_shot_ami_test/config.yaml
+uv run python scripts/predict.py --run runs/<pred_run_id>     # resume an interrupted run
+```
+- The git tree must be clean (commit your config first); `--allow-dirty` overrides this and is recorded.
+- The standard pipeline sends the whole meeting in one prompt: serve the model with a 32k context
+  (`vllm serve <model-id> --max-model-len 32768`).
 
-TODO: `scripts/predict.py` then `scripts/score.py`.
+**2. Score** (calls only the judge; can be repeated on the same predictions):
+```bash
+uv run python scripts/score.py --run runs/<pred_run_id> --judge-config configs/base/judge.yaml
+```
+Each scoring adds a new `scores/sNN_…` folder and one row to `results/results.csv`.
+See [concepts/matching-and-metrics.md](concepts/matching-and-metrics.md).
 
-## Run folder
+## Configs
+- `configs/base/standard_ami.yaml` — base extraction config; `configs/base/judge.yaml` — judge config.
+- An experiment's `config.yaml` is a **full copy** of the base config, edited (no inheritance).
 
-TODO
+## Prompts
+`prompts/standard/vNNN.md` (extraction), `prompts/judge/vNNN.md` (judge).
+**A prompt file is never edited after it has been used in a run.** A change is a new file (`v002.md`) and a
+new experiment. Each run stores the prompt's hash, so an edit is detectable.
 
-## Tests
-
-TODO
+## Run folders
+```
+runs/<pred_run_id>/                    YYYY-MM-DD_HHMM_<config name>_<model name>
+├── config.yaml                        exact copy of the config used
+├── meta.json                          git commit, model, prompt + hash, split, data version, tokens, failures…
+├── predictions/<meeting_id>.json
+├── pred_info/<meeting_id>.json
+└── scores/<score_id>/                 sNN_<judge prompt version>_<matching>
+    ├── score_meta.json
+    ├── matches/<meeting_id>.json
+    └── metrics.json
+results/results.csv                    one row per scoring (in git)
+```
+`runs/` is local only. Run and scoring folders are never edited by hand or overwritten.

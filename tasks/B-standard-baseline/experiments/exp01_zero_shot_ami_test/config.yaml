@@ -1,0 +1,26 @@
+# exp01 — zero-shot standard pipeline on the AMI test split.
+# Full config: a copy of configs/base/standard_ami.yaml (no fields changed yet; set llm.model before running).
+#
+# Base config: zero-shot "standard" pipeline on the AMI test split.
+# Experiments copy this whole file into tasks/<task>/experiments/<exp>/config.yaml and edit it.
+#
+# The whole meeting goes in one prompt: the longest test transcript (TS3007d) is ~16.5k tokens,
+# plus prompt + up to max_tokens of output, so serve the model with a 32k context window,
+# e.g. `vllm serve <model-id> --max-model-len 32768`.
+name: standard_ami
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: test
+  data_version: v1                     # label of the data copy in data/AMI (recorded in each run)
+pipeline:
+  name: standard
+  prompt: prompts/standard/v001.md
+llm:
+  base_url: http://localhost:8000/v1   # local vLLM; any OpenAI-compatible URL works
+  api_key_env: LLM_API_KEY             # name of the env var holding the key (vLLM accepts any value)
+  model: <model-id>                    # TODO: set the served model name
+  temperature: 0.0
+  max_tokens: 4096
+  hardware: null                       # optional, free text, e.g. "1x A100 80GB" (recorded in meta.json)

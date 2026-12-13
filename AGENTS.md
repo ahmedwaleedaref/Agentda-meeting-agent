@@ -34,15 +34,30 @@ no features, abstractions or item types beyond what is asked.
 
 ## Layout
 ```
-configs/        run config (standard_ami_test.yaml) + judge config (judge_v001.yaml)
-prompts/        standard/v001.md (extraction), judge/v001.md (owner writes final version)
+PROTOCOL.md     rules for tasks, experiments, numbers, data and docs — follow it
+configs/base/   standard_ami.yaml (base extraction config), judge.yaml (judge config)
+prompts/        standard/vNNN.md (extraction), judge/vNNN.md (owner writes final version)
 splits/ami.json test meeting IDs (official AMI full-corpus partition, source cited inside)
+tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, NOTE.md}; _template/
+concepts/       ami-data-model.md, matching-and-metrics.md
+results/        results.csv — one row per scoring (in git)
 src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
 scripts/        prepare_ami.py, predict.py, score.py
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting
 data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json   (local, not in git)
-runs/<run_id>/  predictions/, pred_info/, matches/, config.yaml, meta.json, metrics.json (local)
+runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
+                     scores/<score_id>/{score_meta.json, matches/, metrics.json}   (local, not in git)
 ```
+
+## Runs, configs and prompts
+- Experiment configs are **full configs** (copy of `configs/base/standard_ami.yaml`, edited). No `base:` key,
+  no merging/inheritance — don't add it.
+- `pred_run_id` = `YYYY-MM-DD_HHMM_<config name>_<model name>`; `score_id` = `sNN_<judge prompt version>_<matching>`.
+- `predict.py` refuses a dirty git tree (untracked files count) unless `--allow-dirty`; resume refuses if the
+  git commit or prompt hash changed. `score.py` only scores runs with `status: finished`.
+- Run and scoring folders are never overwritten or edited; each scoring is a new `scores/sNN_…` folder.
+- Prompt files are never edited after use; a change is a new `vNNN.md`.
+- `results/results.csv` columns = `runs.RESULTS_COLUMNS`; change both together.
 
 ## AMI data facts (verified on the corpus — don't "fix" these)
 - `Utterance.id` = original dialogue-act ID (e.g. `ES2002a.B.dialog-act.dharshi.12`); gold evidence
