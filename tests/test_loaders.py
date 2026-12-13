@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from agentda.loaders.ami import is_placeholder, load_ann, load_ann_with_counts, load_meeting, load_split, validate_ann
+from agentda.schema.meeting_ann import Item
 
 TOY = Path(__file__).parent / "fixtures" / "toy" / "TOY01a"
 REPO = Path(__file__).parent.parent
@@ -15,6 +16,14 @@ REPO = Path(__file__).parent.parent
 def uid(n: int, speaker: str) -> str:
     """Original dialogue-act ID of toy utterance ``n``."""
     return f"TOY01a.{speaker}.dialog-act.toy.{n}"
+
+
+def descs(items: list[Item]) -> list[str]:
+    """The ``desc`` of each item, in order."""
+    result: list[str] = []
+    for item in items:
+        result.append(item.desc)
+    return result
 
 
 @pytest.fixture
@@ -39,9 +48,12 @@ def test_meeting_ids_come_from_folder_and_corpus() -> None:
 def test_meeting_utterances_sorted_by_start_time() -> None:
     # In the file, act 5 (start 12.2) is written before act 4 (start 9.5).
     meeting = load_meeting(TOY)
-    starts = [u.start_time for u in meeting.utterances]
+    starts: list[float] = []
+    for utterance in meeting.utterances:
+        starts.append(utterance.start_time)
     assert starts == sorted(starts)
-    assert [u.id for u in meeting.utterances[3:5]] == [uid(4, "A"), uid(5, "B")]
+    assert meeting.utterances[3].id == uid(4, "A")
+    assert meeting.utterances[4].id == uid(5, "B")
 
 
 def test_meeting_keeps_raw_text_and_parses_times() -> None:
@@ -57,12 +69,12 @@ def test_ann_type_mapping_and_evidence() -> None:
     ann = load_ann(TOY)
     assert ann.id == "TOY01a"
     # "abstract" sentence s.1 is skipped.
-    assert [i.desc for i in ann.action_items] == ["Bob will send the new drawings by Friday."]
-    assert [i.desc for i in ann.decisions] == [
+    assert descs(ann.action_items) == ["Bob will send the new drawings by Friday."]
+    assert descs(ann.decisions) == [
         "The remote will use a stronger clip for the battery cover.",
         "The case will be yellow.",
     ]
-    assert [i.desc for i in ann.problems] == ["The battery cover falls off during testing."]
+    assert descs(ann.problems) == ["The battery cover falls off during testing."]
     assert ann.action_items[0].evidence == [uid(8, "A"), uid(9, "B")]
     assert ann.problems[0].evidence == [uid(2, "B"), uid(3, "C")]
 
@@ -146,7 +158,10 @@ def test_ami_test_split() -> None:
     # 5 annotated test series x 4 sessions (a-d) = 20 meetings; EN2002 has no gold annotations.
     assert len(test_ids) == 20
     assert len(set(test_ids)) == 20
-    assert {m[:6] for m in test_ids} == {"ES2004", "ES2014", "IS1009", "TS3003", "TS3007"}
+    series: set[str] = set()
+    for meeting_id in test_ids:
+        series.add(meeting_id[:6])  # "ES2004a" -> "ES2004"
+    assert series == {"ES2004", "ES2014", "IS1009", "TS3003", "TS3007"}
 
 
 def test_unknown_split_raises() -> None:

@@ -23,9 +23,13 @@ def prepare(src: Path, dst: Path) -> dict[str, list[str]]:
 
     Returns a mapping meeting_id -> list of file types that are missing for it.
     """
+    if not src.is_dir():
+        raise FileNotFoundError(f"AMI source folder not found: {src}")
+
     meeting_ids: set[str] = set()
     for file_type in FILE_TYPES:
-        meeting_ids.update(p.stem for p in (src / file_type).glob("*.json"))
+        for path in (src / file_type).glob("*.json"):
+            meeting_ids.add(path.stem)
 
     missing: dict[str, list[str]] = {}
     for meeting_id in sorted(meeting_ids):
@@ -47,7 +51,10 @@ def main() -> None:
     args = parser.parse_args()
 
     missing = prepare(args.src, args.dst)
-    n_meetings = sum(1 for p in args.dst.iterdir() if p.is_dir())
+    n_meetings = 0
+    for path in args.dst.iterdir():
+        if path.is_dir():
+            n_meetings += 1
     print(f"{n_meetings} meeting folders in {args.dst}")
     for meeting_id, file_types in missing.items():
         print(f"  {meeting_id}: missing {', '.join(file_types)}")

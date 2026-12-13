@@ -22,12 +22,8 @@ from agentda.schema.meeting_ann import ITEM_TYPES
 
 SOURCE = "ami"
 
-# AMI abstractive type -> (MeetingAnn field, item class). Types in SKIPPED_TYPES are ignored.
-TYPE_MAP: dict[str, tuple[str, type[ActionItem] | type[Decision] | type[Problem]]] = {
-    "actions": ("action_items", ActionItem),
-    "decisions": ("decisions", Decision),
-    "problems": ("problems", Problem),
-}
+# AMI abstractive types we load, and the ones we ignore.
+LOADED_TYPES = {"actions", "decisions", "problems"}
 SKIPPED_TYPES = {"abstract", "progress"}
 
 
@@ -39,6 +35,11 @@ def _read_json(path: Path) -> Any:
         return json.load(f)
 
 
+def _start_time(utterance: Utterance) -> float:
+    """Sort key: the utterance start time."""
+    return utterance.start_time
+
+
 def load_meeting(folder: str | Path) -> Meeting:
     """Load the transcript of one meeting from ``<folder>/dialogueActs.json``.
 
@@ -46,23 +47,37 @@ def load_meeting(folder: str | Path) -> Meeting:
     """
     folder = Path(folder)
     acts = _read_json(folder / "dialogueActs.json")
-    utterances = [
-        Utterance(
+
+    utterances: list[Utterance] = []
+    for act in acts:
+        utterance = Utterance(
             id=act["id"],
             speaker=act["speaker"],
             start_time=float(act["starttime"]),
             end_time=float(act["endtime"]),
             text=act["text"],
         )
-        for act in acts
-    ]
-    utterances.sort(key=lambda u: u.start_time)
+        utterances.append(utterance)
+
+    utterances.sort(key=_start_time)
     return Meeting(id=folder.name, source=SOURCE, utterances=utterances)
 
 
 def is_placeholder(text: str) -> bool:
     """True for AMI placeholder items meaning "none" (``*NA*``, ``NA.``, ``*NA*.``)."""
     return text.strip().strip("*.").strip() == "NA"
+
+
+def _evidence_by_sentence(links: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Map each abstractive sentence ID in summlink to the IDs of its linked dialogue acts."""
+    evidence_by_id: dict[str, list[str]] = {}
+    for entry in links:
+        sentence_id = entry["abstractive"]["id"]
+        act_ids: list[str] = []
+        for act in entry["extractive"]:
+            act_ids.append(act["id"])
+        evidence_by_id[sentence_id] = act_ids
+    return evidence_by_id
 
 
 def load_ann_with_counts(folder: str | Path) -> tuple[MeetingAnn, dict[str, int]]:
@@ -73,30 +88,41 @@ def load_ann_with_counts(folder: str | Path) -> tuple[MeetingAnn, dict[str, int]
     folder = Path(folder)
     sentences = _read_json(folder / "abstractive.json")
     links = _read_json(folder / "summlink.json")
-    evidence_by_id = {entry["abstractive"]["id"]: [act["id"] for act in entry["extractive"]] for entry in links}
+    evidence_by_id = _evidence_by_sentence(links)
 
     ann = MeetingAnn(id=folder.name, source=SOURCE)
     counts = {"placeholders_dropped": 0, "unlinked_items": 0}
+
     for sentence in sentences:
         ami_type = sentence["type"]
+        text = sentence["text"]
+
         if ami_type in SKIPPED_TYPES:
             continue
-        if ami_type not in TYPE_MAP:
+        if ami_type not in LOADED_TYPES:
             raise ValueError(f"{folder.name}: unknown abstractive type {ami_type!r} in {sentence['id']}")
-        if is_placeholder(sentence["text"]):
+        if is_placeholder(text):
             counts["placeholders_dropped"] += 1
             continue
-        field, item_cls = TYPE_MAP[ami_type]
+
         evidence = evidence_by_id.get(sentence["id"], [])
         if not evidence:
             counts["unlinked_items"] += 1
-        getattr(ann, field).append(item_cls(desc=sentence["text"], evidence=evidence))
+
+        if ami_type == "actions":
+            ann.action_items.append(ActionItem(desc=text, evidence=evidence))
+        elif ami_type == "decisions":
+            ann.decisions.append(Decision(desc=text, evidence=evidence))
+        elif ami_type == "problems":
+            ann.problems.append(Problem(desc=text, evidence=evidence))
+
     return ann, counts
 
 
 def load_ann(folder: str | Path) -> MeetingAnn:
     """Load gold items of one meeting (types: actions, decisions, problems; placeholders dropped)."""
-    return load_ann_with_counts(folder)[0]
+    ann, _counts = load_ann_with_counts(folder)
+    return ann
 
 
 def validate_ann(ann: MeetingAnn, meeting: Meeting) -> None:
@@ -106,17 +132,25 @@ def validate_ann(ann: MeetingAnn, meeting: Meeting) -> None:
     """
     if ann.id != meeting.id:
         raise ValueError(f"annotation id {ann.id!r} does not match meeting id {meeting.id!r}")
-    known = {u.id for u in meeting.utterances}
-    for field in ITEM_TYPES:
-        for idx, item in enumerate(getattr(ann, field)):
-            unknown = [eid for eid in item.evidence if eid not in known]
-            if unknown:
-                raise ValueError(f"{ann.id}: {field}[{idx}] has evidence IDs not in the meeting: {unknown}")
+
+    known_ids: set[str] = set()
+    for utterance in meeting.utterances:
+        known_ids.add(utterance.id)
+
+    for item_type in ITEM_TYPES:
+        items = getattr(ann, item_type)  # e.g. ann.decisions
+        for idx, item in enumerate(items):
+            unknown_ids: list[str] = []
+            for evidence_id in item.evidence:
+                if evidence_id not in known_ids:
+                    unknown_ids.append(evidence_id)
+            if unknown_ids:
+                raise ValueError(f"{ann.id}: {item_type}[{idx}] has evidence IDs not in the meeting: {unknown_ids}")
 
 
 def load_split(split_file: str | Path, split: str) -> list[str]:
     """Return the meeting IDs of ``split`` (e.g. ``"test"``) from a split JSON file."""
     data = _read_json(Path(split_file))
     if split not in data:
-        raise KeyError(f"split {split!r} not in {split_file}; available: {[k for k in data if isinstance(data[k], list)]}")
+        raise KeyError(f"split {split!r} not in {split_file}")
     return list(data[split])
