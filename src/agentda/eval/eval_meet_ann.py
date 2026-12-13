@@ -67,5 +67,18 @@ def evaluate(
         (each evidence ID counts equally);
       total hallucinated evidence IDs from ``pred_infos``.
     - ``matches``: ``match_meeting`` output per meeting ID.
+
+    ``metrics`` shape (written to metrics.json and read by ``runs.results_row``)::
+
+        {
+          "action_items": {"tp", "n_gold", "n_pred", "p", "r", "f1"},
+          "decisions":    {... same keys ...},
+          "problems":     {... same keys ...},
+          "overall":      {... same keys, counts summed over the three types ...},
+          "evidence_micro": {"tp", "n_gold", "n_pred", "p", "r", "f1"},   # summed over pairs
+          "evidence_macro": {"n_pairs", "p", "r", "f1"},                  # mean over pairs
+          "n_evidence_pairs_excluded": int,   # matched pairs whose gold evidence is empty
+          "n_invalid_ids": int,               # hallucinated evidence IDs, from pred_infos
+        }
     """
     raise NotImplementedError

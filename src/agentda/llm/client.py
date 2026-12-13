@@ -27,6 +27,7 @@ class LLMConfig(BaseModel):
     temperature: float = 0.0
     max_tokens: int = 4096
     extra_body: dict[str, Any] = Field(default_factory=dict)  # extra sampling params, e.g. {"top_p": 0.9}
+    hardware: str | None = None  # free text, e.g. "1x A100 80GB"; only recorded, never sent to the API
 
     @property
     def api_key(self) -> str:

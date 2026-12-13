@@ -15,6 +15,7 @@ class JudgeConfig(BaseModel):
 
     llm: LLMConfig
     prompt: str  # path to the judge prompt, e.g. prompts/judge/v001.md
+    matching: str = "greedy"  # matching method; only "greedy" exists for now
 
 
 def is_match(gold_item: Item, pred_item: Item, item_type: str, cfg: JudgeConfig) -> bool:
