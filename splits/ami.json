@@ -9,6 +9,20 @@
     "EN2002"
   ],
   "_note": "EN2002 (a-d) is excluded: it is a non-scenario meeting with no abstractive/summlink annotations, so it has no gold items.",
+  "_official_dev_series": [
+    "ES2003",
+    "ES2011",
+    "IS1008",
+    "TS3004",
+    "TS3006",
+    "IB4001",
+    "IB4002",
+    "IB4003",
+    "IB4004",
+    "IB4010",
+    "IB4011"
+  ],
+  "_pilot_note": "pilot: 3 meetings from the official dev set (SB, same source), one per scenario series, for trying the pipeline end to end without looking at test meetings.",
   "test": [
     "ES2004a",
     "ES2004b",
@@ -30,5 +44,10 @@
     "TS3007b",
     "TS3007c",
     "TS3007d"
+  ],
+  "pilot": [
+    "ES2011b",
+    "IS1008b",
+    "TS3004b"
   ]
 }
