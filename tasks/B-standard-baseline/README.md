@@ -16,7 +16,9 @@ evidence, scored on the AMI test split.
 - Each line shows start time and speaker role (`u12 [02:13] [B, Project Manager]: …`) — gives the model who/when;
   running without them is a later experiment (`speaker_info` / `show_time` in the config).
 - Invalid model output: retry once, then an empty prediction recorded as a failure — one bad meeting must not stop a run.
-- Thinking off (`enable_thinking: false`) — thinking on is a later experiment.
+- Model: Qwen3.8-27B as Unsloth's UD-Q4_K_XL GGUF (4-bit) on llama.cpp v1.1.1, Colab L4 — Colab gives us only
+  an L4 (24 GB); the official FP8 model (31 GB) does not fit. All experiments stay on this setup so they compare.
+- Thinking off (`enable_thinking: false`, as documented on the Qwen model card) — thinking on is a later experiment.
 - Temperature 0 and an on-disk LLM cache — reruns are identical and free; interrupted runs resume.
 - Experiment configs are full copies of the base config — no inheritance, easier to read.
 

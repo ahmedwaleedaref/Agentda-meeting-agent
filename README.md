@@ -46,7 +46,7 @@ uv run python scripts/predict.py --run runs/<pred_run_id>     # resume an interr
 - The standard pipeline sends the whole meeting in one prompt: serve the model with a 48k context
   (`vllm serve <model-id> --max-model-len 49152`).
 - API keys: put them in `.env` (see `.env.example`, git-ignored) and run with `uv run --env-file .env …`.
-- On Colab: [notebooks/colab_predict.ipynb](notebooks/colab_predict.ipynb) starts vLLM inside the runtime
+- On Colab: [notebooks/colab_predict.ipynb](notebooks/colab_predict.ipynb) starts llama-server (or vLLM) inside the runtime
   (`127.0.0.1`, no tunnel), runs `predict.py` and writes run folders and the LLM cache to Google Drive.
 
 **2. Score** (calls only the judge; can be repeated on the same predictions):

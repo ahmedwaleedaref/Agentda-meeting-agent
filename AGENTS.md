@@ -43,7 +43,7 @@ concepts/       ami-data-model.md, matching-and-metrics.md
 results/        results.csv — one row per scoring (in git)
 src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
 scripts/        prepare_ami.py, predict.py, score.py
-notebooks/      colab_predict.ipynb — predict.py on Colab, vLLM inside the runtime (no tunnel), runs on Drive
+notebooks/      colab_predict.ipynb — predict.py on Colab, llama-server or vLLM inside the runtime (no tunnel), runs on Drive
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting
 data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json   (local, not in git)
 runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
@@ -88,7 +88,7 @@ runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
   by hand and shown as arithmetic in a comment. Never derive expected values by running the code.
 
 ## LLM
-- OpenAI-compatible client (`openai.OpenAI(base_url=..., api_key=...)`); works with local vLLM.
+- OpenAI-compatible client (`openai.OpenAI(base_url=..., api_key=...)`); works with local vLLM or llama-server.
 - API keys come from environment variables named in the config (`api_key_env`), never from files.
 - Responses are cached on disk in `.cache/llm/`.
 - The standard pipeline sends the whole meeting in one prompt. Longest test meeting (TS3007d), Qwen3.8
