@@ -13,3 +13,6 @@ wheels/
 data/
 runs/
 .cache/
+
+# API keys (see .env.example)
+.env
