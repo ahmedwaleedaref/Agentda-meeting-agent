@@ -43,8 +43,8 @@ uv run python scripts/predict.py --config tasks/B-standard-baseline/experiments/
 uv run python scripts/predict.py --run runs/<pred_run_id>     # resume an interrupted run
 ```
 - The git tree must be clean (commit your config first); `--allow-dirty` overrides this and is recorded.
-- The standard pipeline sends the whole meeting in one prompt: serve the model with a 32k context
-  (`vllm serve <model-id> --max-model-len 32768`).
+- The standard pipeline sends the whole meeting in one prompt: serve the model with a 48k context
+  (`vllm serve <model-id> --max-model-len 49152`).
 
 **2. Score** (calls only the judge; can be repeated on the same predictions):
 ```bash

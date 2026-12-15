@@ -90,5 +90,6 @@ runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
 - OpenAI-compatible client (`openai.OpenAI(base_url=..., api_key=...)`); works with local vLLM.
 - API keys come from environment variables named in the config (`api_key_env`), never from files.
 - Responses are cached on disk in `.cache/llm/`.
-- The standard pipeline sends the whole meeting in one prompt (longest test meeting ≈ 16.5k
-  tokens): serve the model with a 32k context (`--max-model-len 32768`).
+- The standard pipeline sends the whole meeting in one prompt. Longest test meeting (TS3007d), Qwen
+  tokenizer: 25.7k tokens plain, 42.4k with speaker role + start time (on by default). Serve the
+  model with a 48k context (`--max-model-len 49152`).

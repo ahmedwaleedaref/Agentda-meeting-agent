@@ -12,7 +12,7 @@ evidence, scored on the AMI test split.
   extraction prompt (`prompts/standard/v001.md` is a placeholder). No run yet.
 
 ## Decisions
-- Whole meeting in one prompt — simplest baseline; longest test meeting ≈ 16.5k tokens, so serve with a 32k context.
+- Whole meeting in one prompt — simplest baseline; longest test meeting ≈ 42.4k tokens with speaker role + start time, so serve with a 48k context.
 - Short IDs `u1…uN` only inside prompts, mapped back to AMI IDs — shorter prompt; IDs outside `id_map` are dropped and counted.
 - Speaker shown as the AMI letter (`[B]`), not the role — roles are a separate, later experiment.
 - Invalid model output: retry once, then an empty prediction recorded as a failure — one bad meeting must not stop a run.
