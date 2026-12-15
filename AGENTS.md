@@ -70,6 +70,9 @@ runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
   `abstract` (and `progress`) skipped; any other type is an error.
 - Test split = 20 meetings (ES2004, ES2014, IS1009, TS3003, TS3007; a–d). EN2002 is in the official
   test set but has no gold annotations.
+- Speaker roles come from `attributes.role` (PM/ME/UI/ID → "Project Manager", "Marketing Expert",
+  "User Interface Designer", "Industrial Designer"); missing only in IB4003. AMI has **no speaker names**
+  (`attributes.participant` is an anonymous code like `FEE013`), so `speaker_name` is always `None`.
 - Keep `extractive.json`: it is needed for a planned analysis of false-positive evidence.
 
 ## Evaluation decisions

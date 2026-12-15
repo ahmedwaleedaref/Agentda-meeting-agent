@@ -40,10 +40,27 @@ def _start_time(utterance: Utterance) -> float:
     return utterance.start_time
 
 
+def role_name(code: str | None) -> str | None:
+    """Full AMI role name for a role code (``PM`` -> ``Project Manager``); ``None`` stays ``None``."""
+    if code is None:
+        return None
+    if code == "PM":
+        return "Project Manager"
+    elif code == "ME":
+        return "Marketing Expert"
+    elif code == "UI":
+        return "User Interface Designer"
+    elif code == "ID":
+        return "Industrial Designer"
+    raise ValueError(f"unknown AMI role code: {code!r}")
+
+
 def load_meeting(folder: str | Path) -> Meeting:
     """Load the transcript of one meeting from ``<folder>/dialogueActs.json``.
 
     ``Meeting.id`` is the folder name; utterances are sorted by start time (stable).
+    ``speaker_role`` comes from ``attributes.role`` (missing only in IB4003); AMI has no
+    speaker names (``attributes.participant`` is an anonymous code), so ``speaker_name`` stays ``None``.
     """
     folder = Path(folder)
     acts = _read_json(folder / "dialogueActs.json")
@@ -56,6 +73,7 @@ def load_meeting(folder: str | Path) -> Meeting:
             start_time=float(act["starttime"]),
             end_time=float(act["endtime"]),
             text=act["text"],
+            speaker_role=role_name(act.get("attributes", {}).get("role")),
         )
         utterances.append(utterance)
 

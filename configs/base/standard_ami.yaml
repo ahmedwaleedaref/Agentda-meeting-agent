@@ -14,6 +14,8 @@ dataset:
 pipeline:
   name: standard
   prompt: prompts/standard/v001.md
+  speaker_info: false                  # true: "[B, Project Manager]" instead of "[B]"
+  show_time: false                     # true: add start time "[02:13]" to each line
 llm:
   base_url: http://localhost:8000/v1   # local vLLM; any OpenAI-compatible URL works
   api_key_env: LLM_API_KEY             # name of the env var holding the key (vLLM accepts any value)

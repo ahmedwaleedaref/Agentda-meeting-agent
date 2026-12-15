@@ -48,6 +48,8 @@ class PipelineConfig(BaseModel):
 
     name: str  # "standard"
     prompt: str  # prompts/standard/v001.md
+    speaker_info: bool = False  # transcript shows speaker name (if any) and role: "[B, Project Manager]"
+    show_time: bool = False  # transcript shows each utterance's start time: "[02:13]"
 
 
 class RunConfig(BaseModel):

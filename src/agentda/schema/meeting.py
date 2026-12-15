@@ -13,6 +13,8 @@ class Utterance(BaseModel):
     start_time: float
     end_time: float
     text: str  # raw text, including markers such as <disfmarker>, <vocalsound>
+    speaker_name: str | None = None  # real name, if the dataset has one (AMI does not)
+    speaker_role: str | None = None  # e.g. "Project Manager"
 
 
 class Meeting(BaseModel):

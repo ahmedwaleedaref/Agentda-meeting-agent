@@ -6,7 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from agentda.loaders.ami import is_placeholder, load_ann, load_ann_with_counts, load_meeting, load_split, validate_ann
+from agentda.loaders.ami import (
+    is_placeholder,
+    load_ann,
+    load_ann_with_counts,
+    load_meeting,
+    load_split,
+    role_name,
+    validate_ann,
+)
 from agentda.schema.meeting_ann import Item
 
 TOY = Path(__file__).parent / "fixtures" / "toy" / "TOY01a"
@@ -60,6 +68,21 @@ def test_meeting_keeps_raw_text_and_parses_times() -> None:
     utt = load_meeting(TOY).utterances[2]
     assert utt.text == "Um <disfmarker> we could add a stronger clip ."
     assert (utt.speaker, utt.start_time, utt.end_time) == ("C", 6.2, 9.0)
+
+
+def test_meeting_loads_full_role_and_no_name() -> None:
+    utterances = load_meeting(TOY).utterances
+    # toy roles: A = PM, B = ID, C = ME
+    assert (utterances[0].speaker, utterances[0].speaker_role) == ("A", "Project Manager")
+    assert (utterances[1].speaker, utterances[1].speaker_role) == ("B", "Industrial Designer")
+    assert (utterances[2].speaker, utterances[2].speaker_role) == ("C", "Marketing Expert")
+    assert utterances[0].speaker_name is None
+
+
+def test_role_name_unknown_code_raises() -> None:
+    assert role_name(None) is None
+    with pytest.raises(ValueError, match="unknown AMI role code"):
+        role_name("XX")
 
 
 # --- load_ann -------------------------------------------------------------------------------------
