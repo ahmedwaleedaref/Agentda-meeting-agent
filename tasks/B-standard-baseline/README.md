@@ -1,5 +1,5 @@
 # B — Standard zero-shot baseline
-Owner: <owner>
+Owner: Ahmed Walled
 
 ## Goal
 A baseline: one zero-shot LLM call over the whole meeting extracts action items, decisions and problems with
@@ -8,7 +8,9 @@ evidence, scored on the AMI test split.
 ## Status
 - Done: base config, `scripts/predict.py` (run folders, `meta.json`, dirty-tree check, resume), LLM client +
   cache, standard pipeline, extraction prompt v001, Colab notebook (`notebooks/colab_predict.ipynb`).
-- Next: pilot run (exp02) on 3 dev meetings; then evaluator + judge, then exp01 on test.
+- Done: pilot run (exp02) on 3 dev meetings, `2026-12-15_0914_exp02_pilot_dev3_Qwen3.8-27B-UD-Q4_K_XL` (not scored yet).
+- Next: score exp02 once the evaluator + judge exist (task A), then exp01 on test. Task C (P2-B0) will need a standard
+  run on dev with the same rendering as B0, as its reference.
 
 ## Decisions
 - Whole meeting in one prompt — simplest baseline; longest test meeting ≈ 43.6k tokens with speaker role + start time, so serve with a 48k context.

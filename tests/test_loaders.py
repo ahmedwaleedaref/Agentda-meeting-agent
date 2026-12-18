@@ -187,6 +187,29 @@ def test_ami_test_split() -> None:
     assert series == {"ES2004", "ES2014", "IS1009", "TS3003", "TS3007"}
 
 
+def test_ami_dev_split() -> None:
+    dev_ids = load_split(REPO / "splits" / "ami.json", "dev")
+    test_ids = load_split(REPO / "splits" / "ami.json", "test")
+    # 5 official dev scenario series x 4 sessions (a-d) = 20 meetings, split by team.
+    assert len(dev_ids) == 20
+    assert len(set(dev_ids)) == 20
+    dev_series: set[str] = set()
+    for meeting_id in dev_ids:
+        dev_series.add(meeting_id[:6])
+    assert dev_series == {"ES2003", "ES2011", "IS1008", "TS3004", "TS3006"}
+    test_series: set[str] = set()
+    for meeting_id in test_ids:
+        test_series.add(meeting_id[:6])
+    assert dev_series.isdisjoint(test_series)
+
+
+def test_pilot_meetings_are_in_dev() -> None:
+    dev_ids = load_split(REPO / "splits" / "ami.json", "dev")
+    pilot_ids = load_split(REPO / "splits" / "ami.json", "pilot")
+    for meeting_id in pilot_ids:
+        assert meeting_id in dev_ids
+
+
 def test_unknown_split_raises() -> None:
-    with pytest.raises(KeyError, match="dev"):
-        load_split(REPO / "splits" / "ami.json", "dev")
+    with pytest.raises(KeyError, match="validation"):
+        load_split(REPO / "splits" / "ami.json", "validation")

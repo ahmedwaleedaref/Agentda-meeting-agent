@@ -12,8 +12,15 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 ## Tasks
 | ID | Title | Owner | Status |
 |----|-------|-------|--------|
-| [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator | `<owner>` | in progress — loaders done, evaluator not yet |
-| [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | `<owner>` | in progress — run scripts done, LLM client + pipeline not yet |
+| [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator (also P2's T0 foundation) | Ahmed Walled | in progress — loaders and splits done, evaluator + judge next |
+| [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | Ahmed Walled | in progress — pipeline + prompt v001 done, pilot run done |
+| [C](tasks/C-p2-b0-baseline/README.md) | P2-B0 baseline (T1) | Talaat | not started |
+| [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | not started |
+| [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | not started |
+| [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
+| [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
+
+P2 team: start with **[concepts/p2-overview.md](concepts/p2-overview.md)**.
 
 New task: copy `tasks/_template/` to `tasks/<ID>-<slug>/` and add a row here.
 
@@ -34,7 +41,8 @@ Built from the AMI corpus JSON files (one folder per file type) with:
 ```bash
 uv run python scripts/prepare_ami.py --src <ami-corpus folder> --dst data/AMI
 ```
-The test split (20 meetings) is in `splits/ami.json`. See [concepts/ami-data-model.md](concepts/ami-data-model.md).
+Splits in `splits/ami.json`: `test` (20 meetings, run once per final setup), `dev` (20 meetings, split by team; all
+tuning happens here) and `pilot` (3 dev meetings for first tries). See [concepts/ami-data-model.md](concepts/ami-data-model.md).
 
 ## Run
 **1. Predict** (calls the extraction model):

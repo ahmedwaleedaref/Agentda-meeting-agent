@@ -7,6 +7,7 @@ Agentda extracts **action items, decisions and problems** from meeting transcrip
 short `desc` and `evidence` (IDs of the utterances that support it). v0 = AMI test split, one
 zero-shot pipeline (`standard`), and an evaluator (LLM judge + greedy matching). Keep it simple:
 no features, abstractions or item types beyond what is asked.
+P2 (tasks C–G) builds a multi-stage pipeline on top: see `concepts/p2-overview.md`.
 
 ## Tooling: uv only
 - Use **uv** for everything. Never `pip install`, never create a venv by hand (uv manages `.venv/`).
@@ -37,9 +38,9 @@ no features, abstractions or item types beyond what is asked.
 PROTOCOL.md     rules for tasks, experiments, numbers, data and docs — follow it
 configs/base/   standard_ami.yaml (base extraction config), judge.yaml (judge config)
 prompts/        standard/vNNN.md (extraction), judge/vNNN.md (owner writes final version)
-splits/ami.json test meeting IDs (official AMI full-corpus partition, source cited inside)
+splits/ami.json test, dev and pilot meeting IDs (official AMI full-corpus partition, source cited inside)
 tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, NOTE.md}; _template/
-concepts/       ami-data-model.md, matching-and-metrics.md
+concepts/       ami-data-model.md, matching-and-metrics.md, p2-overview.md
 results/        results.csv — one row per scoring (in git)
 src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
 scripts/        prepare_ami.py, predict.py, score.py
@@ -71,6 +72,10 @@ runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,
   `abstract` (and `progress`) skipped; any other type is an error.
 - Test split = 20 meetings (ES2004, ES2014, IS1009, TS3003, TS3007; a–d). EN2002 is in the official
   test set but has no gold annotations.
+- Dev split = 20 meetings (ES2003, ES2011, IS1008, TS3004, TS3006; a–d), split by team; the IB dev series has no
+  summlink. All tuning happens on dev; `pilot` (ES2011b, IS1008b, TS3004b) is part of it.
+- Rendered transcripts are much longer than word counts suggest: about 14K tokens per meeting plain, 23K with role +
+  time (Qwen3.8 tokenizer); see `concepts/p2-overview.md`.
 - Speaker roles come from `attributes.role` (PM/ME/UI/ID → "Project Manager", "Marketing Expert",
   "User Interface Designer", "Industrial Designer"); missing only in IB4003. AMI has **no speaker names**
   (`attributes.participant` is an anonymous code like `FEE013`), so `speaker_name` is always `None`.
