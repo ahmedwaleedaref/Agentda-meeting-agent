@@ -13,7 +13,8 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
   `notebooks/kaggle_selector.ipynb`; exp01–exp04 configs and notes.
 - Done: exp01 (frozen encoder): AP 0.141 ± 0.003, recall 0.90 at 42% selected; the chain works on Kaggle.
 - Done: exp02 (fine-tuned, 1 chunk per step): AP 0.145 ± 0.048, unstable (one seed did not learn); not adopted.
-- Next: exp05 (exp02 with 8 chunks per optimizer step), then exp03–exp04 with the winning step size.
+- Done: exp05 (fine-tuned, 8 chunks per step): AP 0.167 ± 0.002, recall 0.90 at 35.8% selected; adopted.
+- Next: exp03 (no sequence layer) and exp04 (chunks of 128), both with exp05's step size.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on; "abstract"
@@ -33,12 +34,14 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
 - Recall by distance uses the nearest other utterance of the same gold item — AMI has no proposal/response roles,
   so this stands in for reply-to-proposal distance.
 - 3 seeds (42, 43, 44) per experiment; numbers are mean ± std over seeds.
+- Fine-tuned runs step on about 512 utterances (8 chunks of 64, or 4 of 128), not one chunk: with ~2 positives
+  per chunk at weight 28, one-chunk steps trained unstably (exp02); 8-chunk steps are stable and better (exp05).
 
 ## Experiments
 | Exp | Question | Runs (train · score) | Result | Status |
 |-----|----------|----------------------|--------|--------|
 | [exp01](experiments/exp01_frozen/NOTE.md) | Frozen encoder, whole meeting in one pass: does the chain work, and what is a cheap first number? | 3 runs · s01_dev | AP 0.141 ± 0.003 · R 0.90 at 42.0% selected · R@20% 0.597 | done |
 | [exp02](experiments/exp02_finetune/NOTE.md) | Fine-tuned encoder, chunks of 64: how much does fine-tuning add? | 3 runs · s01_dev | AP 0.145 ± 0.048 (seeds 0.176 / 0.090 / 0.168) · unstable · not adopted | done |
-| [exp03](experiments/exp03_no_sequence/NOTE.md) | No sequence layer: what does it buy on our task? | — | — | planned |
-| [exp04](experiments/exp04_chunk128/NOTE.md) | Chunks of 128: does more reach help long-distance evidence? | — | — | planned |
-| [exp05](experiments/exp05_finetune_accum8/NOTE.md) | exp02 with 8 chunks per optimizer step: is the instability the step size? | — | — | planned |
+| [exp03](experiments/exp03_no_sequence/NOTE.md) | No sequence layer (vs exp05): what does it buy on our task? | — | — | planned |
+| [exp04](experiments/exp04_chunk128/NOTE.md) | Chunks of 128 (vs exp05): does more reach help long-distance evidence? | — | — | planned |
+| [exp05](experiments/exp05_finetune_accum8/NOTE.md) | exp02 with 8 chunks per optimizer step: is the instability the step size? | 3 runs · s01_dev | AP 0.167 ± 0.002 · R 0.90 at 35.8% selected · R@20% 0.657 · stable · adopted | done |

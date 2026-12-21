@@ -33,13 +33,13 @@ train:
   weight_decay: 0.01
   warmup_ratio: 0.1
   max_grad_norm: 1.0
-  grad_accum_steps: 1
+  grad_accum_steps: 4                  # 4 chunks of 128 = about 512 utterances per optimizer step, as exp05
   fp16: true
   loss: bce                            # bce | focal
   focal_gamma: 2.0
   pos_weight: null                     # null = negatives / positives in the train split
   encode_batch: 128
-  log_every: 50
+  log_every: 10                        # optimizer steps; 4 chunks each
   seed: 42
 score:
   target_recall: 0.9                   # threshold = highest one reaching this recall on dev
