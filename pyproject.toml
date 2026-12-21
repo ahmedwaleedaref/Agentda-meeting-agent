@@ -13,12 +13,25 @@ dependencies = [
     "pyyaml>=6.0.4",
 ]
 
+[project.optional-dependencies]
+# S1 selector (agentda.selector, scripts/*_selector.py): torch, transformers and the shared training code of the
+# smi repo (DeBERTa recipe, optimizer / scheduler, metrics). Install with: uv sync --extra selector
+# torch is pinned to the version smi is tested with: torch 2.16 removed torch.jit.script, which the DeBERTa-v2 code
+# in transformers 5.20.1 still uses.
+selector = [
+    "smi",
+    "torch==2.14.1",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentda"]
+
+[tool.uv.sources]
+smi = { git = "https://github.com/ahmedwaleedaref/Meeting-Intelligent-System-", tag = "smi-v0.1.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

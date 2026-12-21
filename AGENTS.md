@@ -35,15 +35,16 @@ no features, abstractions or item types beyond what is asked.
 ## Layout
 ```
 PROTOCOL.md     rules for tasks, experiments, numbers, data and docs — follow it
-configs/base/   standard_ami.yaml (base extraction config), judge.yaml (judge config)
+configs/base/   standard_ami.yaml (base extraction config), judge.yaml (judge config), selector_b.yaml (S1 selector)
 prompts/        standard/vNNN.md (extraction), judge/vNNN.md (owner writes final version)
-splits/ami.json test meeting IDs (official AMI full-corpus partition, source cited inside)
+splits/ami.json train / dev / pilot / test meeting IDs (official AMI full-corpus partition, split by team)
 tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, NOTE.md}; _template/
 concepts/       ami-data-model.md, matching-and-metrics.md
 results/        results.csv — one row per scoring (in git)
-src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
-scripts/        prepare_ami.py, predict.py, score.py
+src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py, selector/ (S1, needs the selector extra)
+scripts/        prepare_ami.py, predict.py, score.py, make_train_split.py, train_selector.py, predict_selector.py, score_selector.py
 notebooks/      colab_predict.ipynb — predict.py on Colab, llama-server or vLLM inside the runtime (no tunnel), runs on Drive
+                kaggle_selector.ipynb — train_selector.py + score_selector.py on Kaggle 2x T4
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting
 data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json   (local, not in git)
 runs/<pred_run_id>/  config.yaml, meta.json, predictions/, pred_info/,

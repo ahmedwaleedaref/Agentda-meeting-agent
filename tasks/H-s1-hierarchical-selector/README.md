@@ -1,0 +1,41 @@
+# H — S1 selector, Design B (hierarchical)
+Owner: <owner>
+
+## Goal
+S1 of pipeline P1: for every dialogue act of a meeting, decide whether it could be evidence for any item
+(action item, decision, problem), tuned for recall so S2 and S3 never lose evidence they cannot recover.
+Design B encodes each utterance alone, then a Transformer over a chunk of utterance vectors scores every utterance.
+
+## Status
+- Done: `agentda.selector` (gold, features, chunks, model, training loop, threshold, metrics), scripts
+  `train_selector.py`, `predict_selector.py`, `score_selector.py`, `make_train_split.py`; train split (97 meetings,
+  25 teams) in `splits/ami.json`; base config `configs/base/selector_b.yaml`; Kaggle notebook
+  `notebooks/kaggle_selector.ipynb`; exp01–exp04 configs and notes.
+- Next: exp01 on Kaggle (pipeline check, first number), then exp02–exp04.
+
+## Decisions
+- Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on; "abstract"
+  sentences are not items.
+- Train / dev / test split by team (AMI series), never by meeting — one team's meetings share people and task.
+  Dev = official AMI dev scenario series, train = every other scenario series outside dev and test.
+- Speaker = index by first appearance + "same speaker as previous"; AMI roles are never used — role embeddings
+  teach shortcuts ("PM utterances are decisions") that break on our meetings.
+- Weighted BCE with `pos_weight` = negatives / positives in train (about 28) — 3.4% of dialogue acts are evidence.
+- Best epoch by dev average precision; threshold = highest one reaching recall 0.90 on dev — S1 is tuned for
+  recall, and a threshold-free metric is the right one to pick weights on.
+- Inference chunks overlap by half and each utterance is scored in its most central chunk — no utterance is
+  judged from a chunk edge when a better chunk exists.
+- Encoder DeBERTa-v3-base, lr 1e-5, fp16, fused AdamW (the smi C1/D1 recipe); new layers at 1e-4 —
+  they start from scratch. Shared code (`build_optimizer` with `group_lrs`, `build_scheduler`, `prf_from_sets`)
+  comes from the `smi` package (the `selector` extra), not a copy.
+- Recall by distance uses the nearest other utterance of the same gold item — AMI has no proposal/response roles,
+  so this stands in for reply-to-proposal distance.
+- 3 seeds (42, 43, 44) per experiment; numbers are mean ± std over seeds.
+
+## Experiments
+| Exp | Question | Runs (train · score) | Result | Status |
+|-----|----------|----------------------|--------|--------|
+| [exp01](experiments/exp01_frozen/NOTE.md) | Frozen encoder, whole meeting in one pass: does the chain work, and what is a cheap first number? | — | — | planned |
+| [exp02](experiments/exp02_finetune/NOTE.md) | Fine-tuned encoder, chunks of 64: how much does fine-tuning add? | — | — | planned |
+| [exp03](experiments/exp03_no_sequence/NOTE.md) | No sequence layer: what does it buy on our task? | — | — | planned |
+| [exp04](experiments/exp04_chunk128/NOTE.md) | Chunks of 128: does more reach help long-distance evidence? | — | — | planned |

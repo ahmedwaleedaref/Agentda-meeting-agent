@@ -14,6 +14,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 |----|-------|-------|--------|
 | [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator | `<owner>` | in progress — loaders done, evaluator not yet |
 | [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | `<owner>` | in progress — run scripts done, LLM client + pipeline not yet |
+| [H](tasks/H-s1-hierarchical-selector/README.md) | S1 selector, Design B (hierarchical) | `<owner>` | in progress — code, configs and Kaggle notebook done, no run yet |
 
 New task: copy `tasks/_template/` to `tasks/<ID>-<slug>/` and add a row here.
 
@@ -24,6 +25,10 @@ uv sync            # creates .venv/ and installs dependencies from uv.lock
 uv run pytest      # tests (no network)
 ```
 API keys come from environment variables named in the config (`api_key_env`), never from files.
+
+The S1 selector (task H) needs torch: `uv sync --extra selector` adds the `smi` package
+(from the [Meeting-Intelligent-System-](https://github.com/ahmedwaleedaref/Meeting-Intelligent-System-) repo, tag
+`smi-v0.1.0`) with torch and transformers. Without the extra, its model and metric tests are skipped.
 
 ## Data
 Local only, not in git. One folder per meeting:
@@ -55,6 +60,16 @@ uv run python scripts/score.py --run runs/<pred_run_id> --judge-config configs/b
 ```
 Each scoring adds a new `scores/sNN_…` folder and one row to `results/results.csv`.
 See [concepts/matching-and-metrics.md](concepts/matching-and-metrics.md).
+
+**Selector (task H)** — train, predict, score (see `src/agentda/selector/runs.py` for the run folder):
+```bash
+uv run --extra selector python scripts/make_train_split.py --data-root data/AMI      # once: adds "train" to splits/ami.json
+uv run --extra selector python scripts/train_selector.py --config tasks/H-s1-hierarchical-selector/experiments/exp01_frozen/config.yaml --seed 42
+uv run --extra selector python scripts/score_selector.py --run runs/<run_id> --split dev
+uv run --extra selector python scripts/predict_selector.py --run runs/<run_id> --split test --allow-test   # once per final setup
+```
+On Kaggle (2× T4): [notebooks/kaggle_selector.ipynb](notebooks/kaggle_selector.ipynb). Each scoring adds a row to
+`results/selector.csv`.
 
 ## Configs
 - `configs/base/standard_ami.yaml` — base extraction config; `configs/base/judge.yaml` — judge config.
