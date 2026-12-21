@@ -11,7 +11,8 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
   `train_selector.py`, `predict_selector.py`, `score_selector.py`, `make_train_split.py`; train split (97 meetings,
   25 teams) in `splits/ami.json`; base config `configs/base/selector_b.yaml`; Kaggle notebook
   `notebooks/kaggle_selector.ipynb`; exp01–exp04 configs and notes.
-- Next: exp01 on Kaggle (pipeline check, first number), then exp02–exp04.
+- Done: exp01 (frozen encoder): AP 0.141 ± 0.003, recall 0.90 at 42% selected; the chain works on Kaggle.
+- Next: exp02 (fine-tuned encoder), then exp03–exp04.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on; "abstract"
@@ -35,7 +36,7 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
 ## Experiments
 | Exp | Question | Runs (train · score) | Result | Status |
 |-----|----------|----------------------|--------|--------|
-| [exp01](experiments/exp01_frozen/NOTE.md) | Frozen encoder, whole meeting in one pass: does the chain work, and what is a cheap first number? | — | — | planned |
+| [exp01](experiments/exp01_frozen/NOTE.md) | Frozen encoder, whole meeting in one pass: does the chain work, and what is a cheap first number? | 3 runs · s01_dev | AP 0.141 ± 0.003 · R 0.90 at 42.0% selected · R@20% 0.597 | done |
 | [exp02](experiments/exp02_finetune/NOTE.md) | Fine-tuned encoder, chunks of 64: how much does fine-tuning add? | — | — | planned |
 | [exp03](experiments/exp03_no_sequence/NOTE.md) | No sequence layer: what does it buy on our task? | — | — | planned |
 | [exp04](experiments/exp04_chunk128/NOTE.md) | Chunks of 128: does more reach help long-distance evidence? | — | — | planned |
