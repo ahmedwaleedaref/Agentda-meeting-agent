@@ -30,7 +30,9 @@ to keep and why.
 ## Status
 Baseline built: every chunk written on its own, then duplicates merged by an entailment model. Tested without an LLM
 (`tests/test_merge.py`); the merge itself is checked on gold items (`scripts/check_merge.py`).
-**Next:** exp01 on Colab (pilot), then read which duplicates the merge missed.
+exp01 ran on the pilot and was read by hand: there were only 2 duplicates in 67 items, and 2 of the 3 merges were wrong, so
+the merge should not run on dev unchanged. The writer is the larger problem (too many decisions, missed tasks).
+**Next:** the writer, agreed with Abo Dief because the prompts are shared; `v001` is now used, so changes go into `v002` files.
 
 Waiting on: the evaluator and judge (task A) for any score; retrieval and selection (task C) for the final comparison.
 
@@ -40,8 +42,8 @@ switched on by `ledger.merge_model`. It needs `uv sync --extra entailment` (torc
 `pred_info` keeps every merged item with the ID it was merged into, and lists under `entailed_pairs` the merged pairs and
 the pairs in which only one description entails the other.
 
-**Later, one switch at a time, each only if the run before shows it is needed:** merging one-way pairs · chunk overlap ·
-topic cuts · conflict adjudication.
+**Later, one switch at a time, each only if the run before shows it is needed:** a better merge · chunk overlap · topic
+cuts · conflict adjudication.
 
 **Shared with Abo Dief (task D):** the prefix files in `prompts/p2_prefix/` are agreed. After a run uses one, a change is
 a new version for both of us.
@@ -63,10 +65,11 @@ a new version for both of us.
   [Semantic Uncertainty](https://arxiv.org/abs/2302.09664), ICLR 2023: they group answers that mean the same this way, with a
   DeBERTa-large model fine-tuned on MNLI. No threshold to choose: the model's top label decides. They compared short answers
   to one question, not meeting items, so we checked it on dev first (`scripts/check_merge.py`): of 290 pairs of different gold
-  items of the same type, it joins none, and 3 entail in one direction only. How many real duplicates it misses is not known
-  until exp01.
-- One-way entailment is logged, not merged — it often means "the same item with more detail", but merging it goes beyond the
-  paper. The logged pairs of exp01 will show if it is worth a switch.
+  items of the same type, it joins none, and 3 entail in one direction only. On real output (exp01) it found 1 of 2
+  duplicates and joined 2 wrong pairs.
+- Two items are duplicates only if neither says something the other does not — a merge that drops a detail loses a
+  decision. It is also what the both-directions rule tests.
+- One-way entailment is logged, not merged — one item says more than the other, so they are separate.
 - Action items that name different people are never merged — the design's rule; the model can confuse two tasks that differ
   only in the owner.
 - Not by shared or adjacent anchors — without overlap, items from different chunks never share an utterance, and a recap is far
@@ -81,4 +84,4 @@ a new version for both of us.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | — | — | planned |
+| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 3 merged (2 wrong), 1 duplicate missed; 64 left for 28 gold (read by hand) | run done, not scored |
