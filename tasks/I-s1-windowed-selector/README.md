@@ -13,7 +13,9 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
   tokens (mean / p99 / max): k=0 18 / 44 / 86, k=3 77 / 146 / 211, k=5 115 / 207 / 335 — none reaches 512.
 - Done: model (1-output head, weighted BCE / focal), training loop, run folders, `scripts/train_selector_a.py`,
   `scripts/predict_selector_a.py`; CPU smoke run (1 train / 1 dev meeting, 1 epoch) trains, saves, reloads and scores.
-- Next: evaluation (threshold on dev, all S1 metrics, `scripts/score_selector_a.py`).
+- Done: evaluation (`selector_a.metrics`, `scripts/score_selector_a.py` -> `<run>/metrics/<split>.json` + a row in
+  `results/selector_a.csv`); threshold, AP, budgets, distances and buckets checked identical to Design B's code.
+- Next: Kaggle notebook and exp01 (k = 3, 3 seeds).
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
@@ -26,6 +28,8 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 - Too long for `max_tokens`: drop the farthest context utterance first, never the target — the old collator
   cut from the end, which could cut the target.
 - Weighted BCE with `pos_weight` = negatives / positives in train (28.4: 2,761 of 81,080 acts are evidence).
+- Extra metrics beyond Design B: recall on gold "suggest" acts (sug, el.sug) and on short turns (<= 3 words) —
+  the replies and proposals the design document warns are easy to lose; dialogue-act labels are evaluation-only.
 - Best epoch by dev average precision; threshold = highest one reaching recall 0.90 on dev; 3 seeds — same
   protocol as Design B.
 
