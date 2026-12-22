@@ -1,0 +1,36 @@
+# Base config: S1 selector (task H), design A (windowed cross-encoder) on AMI.
+# Experiments copy this whole file into tasks/H-p1-s1-selector/experiments/<exp>/config.yaml and edit it.
+#
+# Training values are the ones C1 adopted on ICSI MRDA (Intelligent_meeting_system, tasks/C1-encoder-baseline):
+# lr 1e-5 and 3 epochs (exp02 + exp03), context k = 3 with "\n" (exp04; [SEP] no better, exp07).
+# They are a starting point on AMI, not tuned here.
+name: selector_ami
+data:
+  root: data/AMI
+  split_file: splits/ami.json
+  train_split: train
+  val_split: dev                       # best epoch (F1 of "yes") is chosen here
+  data_version: v1
+model:
+  design: A
+  name_or_path: microsoft/deberta-v3-base
+train:
+  past_k: 3
+  future_k: 3
+  max_length: 512
+  separator: "\n"
+  markers: ["[T] ", " [/T]"]
+  speaker_tags: true                   # "A: " = the target's speaker, then B, C, ... per window
+  batch_size: 32
+  chunk_batches: 50
+  lr: 1.0e-5
+  weight_decay: 0.01
+  epochs: 3
+  warmup_ratio: 0.1
+  grad_accum_steps: 1
+  max_grad_norm: 1.0
+  log_every: 50
+  fp16: true                           # GPU only
+  fused_optimizer: true
+  grad_checkpointing: false
+  seeds: [42, 43, 44]

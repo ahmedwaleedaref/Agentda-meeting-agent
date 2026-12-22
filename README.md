@@ -19,6 +19,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 | [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | not started |
 | [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
 | [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
+| [H](tasks/H-p1-s1-selector/README.md) | P1 stage S1: utterance selector | Ahmed Walled | scaffold — design A ported from smi, B/C stubs |
 
 P2 team: start with **[concepts/p2-overview.md](concepts/p2-overview.md)**.
 

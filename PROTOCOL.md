@@ -23,6 +23,9 @@ How work, experiments and numbers are organised in this repo.
 ## Numbers
 - A number goes into a NOTE, README, report or paper only if `scripts/predict.py` + `scripts/score.py` produced
   it; cite both `pred_run_id` and `score_id`. Notebook output alone does not count.
+  - Exception, the S1 selector (task H): it outputs utterance scores, not items, so its numbers come from
+    `scripts/train_selector.py` + `scripts/score_selector.py` (runs in `runs/selector/`, rows in
+    `results/selector.csv`); cite its run id and score id the same way.
 - Prompt iteration may happen outside the protocol only on a **dev** set (a few train meetings), never on test.
   A result enters a NOTE only after a clean run through the scripts.
 - Run and scoring folders are never edited by hand.
