@@ -13,6 +13,17 @@ dependencies = [
     "pyyaml>=6.0.4",
 ]
 
+[project.optional-dependencies]
+# S1 selector Design A (agentda.selector_a, scripts/*_selector_a.py). Install with: uv sync --extra selector-a
+# torch pinned: torch 2.16 removed torch.jit.script, which the DeBERTa-v2 code in transformers 5.20.1 still uses.
+# sentencepiece + protobuf: needed to build the DeBERTa-v3 tokenizer from its spm.model.
+selector-a = [
+    "protobuf>=5",
+    "sentencepiece>=0.2",
+    "torch==2.14.1",
+    "transformers==5.20.1",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

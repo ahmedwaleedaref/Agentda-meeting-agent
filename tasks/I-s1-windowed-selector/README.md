@@ -1,0 +1,28 @@
+# I — S1 selector, Design A (windowed cross-encoder)
+Owner: Yehia Yosry
+
+## Goal
+S1 of pipeline P1: for every dialogue act of a meeting, decide whether it could be evidence for any item
+(action item, decision, problem), tuned for recall so S2 and S3 never lose evidence they cannot recover.
+Design A puts each utterance in the middle of its ±k neighbours and runs the whole window through one encoder.
+
+## Status
+- Done: labels (`agentda.selector_a.labels`), split `splits/ami_selector_a.json` (train 97 meetings / 25 teams,
+  dev 20 / 5, test 20 / 5; identical to Design B's lists), base config `configs/base/selector_a.yaml`.
+- Next: windowed dataset, sampler and collator.
+
+## Decisions
+- Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
+- Split by team (AMI series), never by meeting — one team's meetings share people and task. Dev = official AMI
+  dev scenario teams; train = every other scenario team; test = `splits/ami.json` test, run once per final setup.
+- Own code under `selector_a/`, own split file and scripts — no dependency on other unmerged branches;
+  splits and metric definitions match Design B so the two are comparable.
+- Window `[CLS] left [SEP] [T] A: target [/T] [SEP] right`, speakers relabelled per window (target = A) — the
+  design document's layout; AMI roles (PM, ...) are never input — they teach shortcuts.
+- Weighted BCE with `pos_weight` = negatives / positives in train (28.4: 2,761 of 81,080 acts are evidence).
+- Best epoch by dev average precision; threshold = highest one reaching recall 0.90 on dev; 3 seeds — same
+  protocol as Design B.
+
+## Experiments
+| Exp | Question | Runs (train · score) | Result | Status |
+|-----|----------|----------------------|--------|--------|
