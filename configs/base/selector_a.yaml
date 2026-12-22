@@ -1,0 +1,37 @@
+# Base config: S1 selector, Design A (windowed cross-encoder). Trains on AMI train, picks the best epoch and the
+# threshold on dev. Experiments copy this whole file into tasks/<task>/experiments/<exp>/config.yaml and edit it.
+#
+# Per utterance: could it be evidence for any item (action item, decision, problem)? Gold = union of summlink
+# evidence. Train split: 97 meetings, 3.4% of dialogue acts are evidence (pos_weight null -> about 28).
+name: selector_a
+dataset:
+  root: data/AMI
+  split_file: splits/ami_selector_a.json
+  train_split: train
+  val_split: dev
+  data_version: v1
+window:
+  k: 3                                 # utterances on each side of the target (0 = target alone)
+  strip_markers: true                  # drop <disfmarker>, <vocalsound>, ... before tokenizing
+  max_tokens: 512                      # per window, special tokens included; far context is dropped first
+model:
+  encoder: microsoft/deberta-v3-base   # as in the smi C1 / D1 baselines
+  grad_checkpointing: false
+train:
+  epochs: 3
+  batch_size: 32
+  chunk_batches: 50                    # sampler: batches per length-sorted chunk
+  lr: 1.0e-5                           # the smi DeBERTa recipe
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  fp16: true
+  loss: bce                            # bce | focal
+  focal_gamma: 2.0
+  pos_weight: null                     # null = negatives / positives in the train split
+  log_every: 50
+  seed: 42
+score:
+  target_recall: 0.9                   # threshold = highest one reaching this recall on dev
+  budgets: [0.1, 0.2, 0.3]             # also report recall when keeping the top 10 / 20 / 30 % of each meeting
+hardware: null                         # optional, free text, e.g. "Kaggle T4" (recorded in meta.json)
