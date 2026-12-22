@@ -24,22 +24,22 @@ model:
   dropout: 0.1
   max_speakers: 8
   freeze_encoder: false
-  grad_checkpointing: false
+  grad_checkpointing: true             # needed for chunk 128 on a T4 (exp04: 3.7 GB peak)
 train:
-  chunk_size: 64                       # utterances per chunk; 0 = whole meeting
+  chunk_size: 128                      # utterances per chunk; 0 = whole meeting (exp04)
   epochs: 4
   encoder_lr: 1.0e-5                   # the smi DeBERTa recipe
   new_lr: 1.0e-4                       # embeddings, sequence layer and head start from scratch
   weight_decay: 0.01
   warmup_ratio: 0.1
   max_grad_norm: 1.0
-  grad_accum_steps: 1
+  grad_accum_steps: 4                  # 4 chunks of 128 = about 512 utterances per optimizer step (exp05, exp04)
   fp16: true
   loss: bce                            # bce | focal
   focal_gamma: 2.0
   pos_weight: null                     # null = negatives / positives in the train split
   encode_batch: 128
-  log_every: 50
+  log_every: 10                        # optimizer steps
   seed: 42
 score:
   target_recall: 0.9                   # threshold = highest one reaching this recall on dev
