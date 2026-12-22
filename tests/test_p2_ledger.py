@@ -14,6 +14,7 @@ from agentda.runs import finish_meta, load_run_config, prompt_hashes
 REPO = Path(__file__).parent.parent
 LEDGER_CONFIGS = [REPO / "configs/base/p2_ledger_ami.yaml", REPO / "configs/smoke/p2_ledger_gemini.yaml"]
 LEDGER_CONFIGS.extend(sorted((REPO / "tasks/D-p2-ledger-writer/experiments").glob("*/config.yaml")))
+LEDGER_CONFIGS.extend(sorted((REPO / "tasks/E-p2-parallel-merge/experiments").glob("*/config.yaml")))
 
 
 @pytest.fixture(autouse=True)

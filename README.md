@@ -16,7 +16,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 | [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | Ahmed Walled | in progress — pipeline + prompt v001 done, pilot run done |
 | [C](tasks/C-p2-b0-baseline/README.md) | P2-B0 baseline (T1) | Talaat | not started |
 | [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | in progress — writer built, pilot runs next |
-| [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | not started |
+| [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | in progress — baseline built, pilot run next |
 | [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
 | [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
 
@@ -29,6 +29,7 @@ Requires [uv](https://docs.astral.sh/uv/) (Python ≥ 3.11). Do not use pip or a
 ```bash
 uv sync            # creates .venv/ and installs dependencies from uv.lock
 uv run pytest      # tests (no network)
+uv sync --extra entailment   # only for configs with ledger.merge_model (task E); not on Intel Macs
 ```
 API keys come from environment variables named in the config (`api_key_env`), never from files.
 

@@ -18,6 +18,7 @@ class LedgerConfig(BaseModel):
     view: str | None = None  # prompt file that introduces the ledger; None = the model does not see it
     check_quotes: bool = True  # reject an operation whose quote is not in the utterances it cites
     chunk_tokens: int = Field(default=4000, gt=0)
+    merge_model: str | None = None  # entailment model that merges duplicates after the last chunk; None = no merging
 
     @model_validator(mode="after")
     def _operations_fit_the_view(self) -> "LedgerConfig":

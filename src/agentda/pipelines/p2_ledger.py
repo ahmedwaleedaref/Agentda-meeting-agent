@@ -1,7 +1,10 @@
 """P2 sequential writer: read the meeting chunk by chunk and keep the items in a ledger.
 
 for each chunk: ledger view + chunk -> prompt -> chat -> operations -> check and apply -> ledger
-after the last chunk: ledger -> MeetingAnn
+after the last chunk: merge duplicates (optional) -> ledger -> MeetingAnn
+
+With the ledger view switched off, every chunk is written on its own: this is the parallel writer of
+task E, whose merge step is ``merge_model``.
 
 Evidence is the utterances the writer cites. It is provisional until the retrieval and selection
 stages of task C exist.
@@ -10,7 +13,9 @@ stages of task C exist.
 from typing import Any
 
 from agentda.ledger.config import LedgerConfig
+from agentda.ledger.entailment import load_model
 from agentda.ledger.ledger import Ledger
+from agentda.ledger.merge import ComparedPair, find_owner_words, merge_duplicates
 from agentda.ledger.operations import MalformedOperation, Operation, parse_operations
 from agentda.ledger.view import render_view
 from agentda.llm.client import LLMConfig, Message, chat
@@ -35,11 +40,14 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
     Never raises on bad model output: a chunk whose answer cannot be parsed twice is recorded in
     ``info["failures"]`` and skipped, and the next chunks still run. API errors are raised.
     Returns ``(ann, info)``; besides the usual keys, ``info`` has ``counts`` (summed over meetings in
-    meta.json), ``chunks``, ``items``, ``links`` and ``events`` (every operation, applied or rejected).
+    meta.json), ``chunks``, ``items``, ``links``, ``events`` (every operation, applied or rejected) and
+    ``entailed_pairs`` (merged pairs, and pairs in which only one item entails the other).
     """
     settings = cfg.pipeline.ledger
     if settings is None:
         raise ValueError("pipeline p2_ledger needs a pipeline.ledger section in the config")
+    if settings.merge_model is not None:
+        load_model(settings.merge_model)  # fail before the first LLM call if it is missing; loaded once per run
 
     transcript, id_map = render_transcript(meeting, cfg.pipeline.speaker_info, cfg.pipeline.show_time)
     texts: dict[str, str] = {}
@@ -60,6 +68,11 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
             failures.append(f"chunk {chunk.number}, {error}")
         ledger.apply_answer(operations, malformed, chunk)
 
+    entailed_pairs: list[ComparedPair] = []
+    if settings.merge_model is not None:
+        items = list(ledger.items.values())
+        entailed_pairs = merge_duplicates(items, find_owner_words(meeting), settings.merge_model)
+
     ann, _n_unmapped = map_ids_back(ledger.to_ann(meeting), id_map)
     info: dict[str, Any] = {
         "failures": failures,
@@ -68,6 +81,9 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
         "counts": count_operations(ledger, len(chunks)),
     }
     info.update(ledger_record(ledger, chunks))
+    info["entailed_pairs"] = []
+    for pair in entailed_pairs:
+        info["entailed_pairs"].append(pair.model_dump())
     return ann, info
 
 
@@ -131,8 +147,14 @@ def ask_for_operations(
 
 
 def count_operations(ledger: Ledger, n_chunks: int) -> dict[str, int]:
-    """Counts for meta.json: chunks, items, proposed operations, applied per type, rejected per reason."""
-    counts = {"chunks": n_chunks, "items": len(ledger.items), "operations": len(ledger.events), "rejected": 0}
+    """Counts for meta.json: chunks, items (merged ones included), proposed operations, applied per type,
+    rejected per reason."""
+    counts = {"chunks": n_chunks, "items": len(ledger.items), "merged": 0}
+    for item in ledger.items.values():
+        if item.merged_into is not None:
+            counts["merged"] += 1
+    counts["operations"] = len(ledger.events)
+    counts["rejected"] = 0
     for event in ledger.events:
         if event.rejected is None:
             key = f"applied_{event.operation['op']}"

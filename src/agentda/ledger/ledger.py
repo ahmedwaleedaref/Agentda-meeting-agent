@@ -64,6 +64,7 @@ class LedgerItem(BaseModel):
     evidence: list[str]
     status: Status = "open"
     first_chunk: int
+    merged_into: str | None = None  # ID of the item this one repeats (see merge.py)
 
 
 class LedgerEvent(BaseModel):
@@ -144,10 +145,10 @@ class Ledger:
             self.events.append(event)
 
     def to_ann(self, meeting: Meeting) -> MeetingAnn:
-        """The final items, without cancelled ones. Evidence still holds short IDs."""
+        """The final items, without cancelled and merged ones. Evidence still holds short IDs."""
         ann = MeetingAnn(id=meeting.id, source=meeting.source)
         for item in self.items.values():
-            if item.status == "cancelled":
+            if item.status == "cancelled" or item.merged_into is not None:
                 continue
             if item.type == "decision":
                 ann.decisions.append(Decision(desc=item.desc, evidence=item.evidence))
