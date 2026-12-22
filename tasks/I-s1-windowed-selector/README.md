@@ -11,7 +11,9 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
   dev 20 / 5, test 20 / 5; identical to Design B's lists), base config `configs/base/selector_a.yaml`.
 - Done: data pipeline (`dataset`, `sampler`, `collator`) and `scripts/stats_selector_a.py`. Train windows in
   tokens (mean / p99 / max): k=0 18 / 44 / 86, k=3 77 / 146 / 211, k=5 115 / 207 / 335 — none reaches 512.
-- Next: model and training loop.
+- Done: model (1-output head, weighted BCE / focal), training loop, run folders, `scripts/train_selector_a.py`,
+  `scripts/predict_selector_a.py`; CPU smoke run (1 train / 1 dev meeting, 1 epoch) trains, saves, reloads and scores.
+- Next: evaluation (threshold on dev, all S1 metrics, `scripts/score_selector_a.py`).
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
