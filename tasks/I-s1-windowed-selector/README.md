@@ -9,7 +9,9 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 ## Status
 - Done: labels (`agentda.selector_a.labels`), split `splits/ami_selector_a.json` (train 97 meetings / 25 teams,
   dev 20 / 5, test 20 / 5; identical to Design B's lists), base config `configs/base/selector_a.yaml`.
-- Next: windowed dataset, sampler and collator.
+- Done: data pipeline (`dataset`, `sampler`, `collator`) and `scripts/stats_selector_a.py`. Train windows in
+  tokens (mean / p99 / max): k=0 18 / 44 / 86, k=3 77 / 146 / 211, k=5 115 / 207 / 335 — none reaches 512.
+- Next: model and training loop.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
@@ -19,6 +21,8 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
   splits and metric definitions match Design B so the two are comparable.
 - Window `[CLS] left [SEP] [T] A: target [/T] [SEP] right`, speakers relabelled per window (target = A) — the
   design document's layout; AMI roles (PM, ...) are never input — they teach shortcuts.
+- Too long for `max_tokens`: drop the farthest context utterance first, never the target — the old collator
+  cut from the end, which could cut the target.
 - Weighted BCE with `pos_weight` = negatives / positives in train (28.4: 2,761 of 81,080 acts are evidence).
 - Best epoch by dev average precision; threshold = highest one reaching recall 0.90 on dev; 3 seeds — same
   protocol as Design B.
