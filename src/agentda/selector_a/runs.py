@@ -3,7 +3,7 @@
     config.yaml      byte-exact copy of the config used
     meta.json        what ran (git commit, seed, data version, hardware) and the outcome (best epoch, dev AP)
     history.jsonl    one line per log step and per epoch
-    model/           weights + tokenizer of the best epoch
+    model/           weights (fp16) + tokenizer of the best epoch
     scores/<split>.json   {utt_id: score}; written once, never overwritten
 
 run_id = ``YYYY-MM-DD_HHMM_<experiment or config name>_seed<seed>``.
