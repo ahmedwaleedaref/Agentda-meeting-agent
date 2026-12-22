@@ -28,6 +28,7 @@ import yaml
 from pydantic import BaseModel
 
 from agentda.eval.judge import JudgeConfig
+from agentda.ledger.config import LedgerConfig
 from agentda.llm.client import LLMConfig
 
 # --- configs --------------------------------------------------------------------------------------
@@ -50,6 +51,7 @@ class PipelineConfig(BaseModel):
     prompt: str  # prompts/standard/v001.md
     speaker_info: bool = False  # transcript shows speaker name (if any) and role: "[B, Project Manager]"
     show_time: bool = False  # transcript shows each utterance's start time: "[02:13]"
+    ledger: LedgerConfig | None = None  # settings of the "p2_ledger" pipeline
 
 
 class RunConfig(BaseModel):
@@ -119,6 +121,17 @@ def now_iso(now: datetime | None = None) -> str:
 def file_hash(path: str | Path) -> str:
     """SHA-256 of a file's bytes (used for prompt files)."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def prompt_hashes(pipeline: PipelineConfig) -> dict[str, str]:
+    """Hash of every prompt file the pipeline uses, by path."""
+    paths = [pipeline.prompt]
+    if pipeline.ledger is not None:
+        paths.extend(pipeline.ledger.prompt_files())
+    hashes: dict[str, str] = {}
+    for path in paths:
+        hashes[path] = file_hash(path)
+    return hashes
 
 
 def prompt_version(prompt_path: str | Path) -> str:
@@ -215,6 +228,7 @@ def start_meta(
         "prompt_path": cfg.pipeline.prompt,
         "prompt_version": prompt_version(cfg.pipeline.prompt),
         "prompt_hash": file_hash(cfg.pipeline.prompt),
+        "prompt_hashes": prompt_hashes(cfg.pipeline),
         "dataset": cfg.dataset.name,
         "split": cfg.dataset.split,
         "data_version": cfg.dataset.data_version,
@@ -236,12 +250,15 @@ def finish_meta(
     cache_hits = 0
     n_invalid_ids = 0
     failures: list[dict[str, str]] = []
+    counts: dict[str, int] = {}
 
     for meeting_id in sorted(pred_infos):
         info = pred_infos[meeting_id]
         n_invalid_ids += info["n_invalid_ids"]
         for error in info["failures"]:
             failures.append({"meeting_id": meeting_id, "error": error})
+        for name, count in info.get("counts", {}).items():  # optional, pipeline-specific
+            counts[name] = counts.get(name, 0) + count
         for usage in info["usage"]:
             n_calls += 1
             prompt_tokens += usage["prompt_tokens"]
@@ -265,6 +282,8 @@ def finish_meta(
     finished["n_invalid_ids"] = n_invalid_ids
     finished["n_failures"] = len(failures)
     finished["failures"] = failures
+    if counts:
+        finished["counts"] = counts
     return finished
 
 

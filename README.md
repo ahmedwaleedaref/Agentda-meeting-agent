@@ -15,7 +15,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 | [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator (also P2's T0 foundation) | Ahmed Walled | in progress — loaders and splits done, evaluator + judge next |
 | [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | Ahmed Walled | in progress — pipeline + prompt v001 done, pilot run done |
 | [C](tasks/C-p2-b0-baseline/README.md) | P2-B0 baseline (T1) | Talaat | not started |
-| [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | not started |
+| [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | in progress — writer built, pilot runs next |
 | [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | not started |
 | [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
 | [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
@@ -66,6 +66,8 @@ See [concepts/matching-and-metrics.md](concepts/matching-and-metrics.md).
 
 ## Configs
 - `configs/base/standard_ami.yaml` — base extraction config; `configs/base/judge.yaml` — judge config.
+- `configs/base/p2_ledger_ami.yaml` — base config of the ledger writer (task D); `configs/smoke/` — checks that the code
+  runs on a small hosted model, never reported.
 - An experiment's `config.yaml` is a **full copy** of the base config, edited (no inheritance).
 
 ## Prompts

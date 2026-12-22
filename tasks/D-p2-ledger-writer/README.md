@@ -8,16 +8,16 @@ Read [concepts/p2-overview.md](../../concepts/p2-overview.md) first.
 chunk boundary, without creating duplicates?
 
 **Build** (a new pipeline, e.g. `p2_ledger`):
-- [ ] Per chunk, in order: static prefix (task, scheme definitions, 3–4 hard examples, the operations) |
+- [x] Per chunk, in order: static prefix (task, scheme definitions, 3–4 hard examples, the operations) |
       ledger view | chunk.
-- [ ] The LLM returns **operations only** (`new_item`, `update`, `mention`, `cancel`, `link`); code checks them,
+- [x] The LLM returns **operations only** (`new_item`, `update`, `mention`, `cancel`, `link`); code checks them,
       assigns IDs, applies them to the ledger and logs every rejected operation. The model never writes the
       final JSON.
-- [ ] The ledger drops nothing: completed items stay (they are link targets and context for later items). The
+- [x] The ledger drops nothing: completed items stay (they are link targets and context for later items). The
       view shows open items in full.
 - [ ] After the last chunk: closure (proposals still pending → no response).
 - [ ] Retrieval and selection reused from T1 (task C) unchanged, so only the writer differs.
-- [ ] No dedup step at first: measure duplicates, fix them only if they show up.
+- [x] No dedup step at first: measure duplicates, fix them only if they show up.
 
 **Measure** (dev at a 4K core, against T1 at the same setting): item recall by position; recall of items whose
 evidence spans two chunks; duplicate rate by position in the meeting (recaps cluster at the end); share of
@@ -35,16 +35,20 @@ never answered · operation rejected by the gates.
 cost.
 
 ## Status
-Not started. Waiting on T0 for the chunk planner (core size and overlap as config options) and the evaluator.
+Writer built and tested without an LLM (`tests/test_ledger.py`, `tests/test_p2_ledger.py`), and tried end to end on
+`pilot` with a small hosted model (`configs/smoke/`, not a result). **Next:** exp01 and exp02 on Colab.
 
-**First step, plain Python with unit tests:** the operation types (Pydantic models), the ledger, the code checks
-that accept or reject each operation (unknown item ID, update of a cancelled item, link to a missing item, …),
-and the ledger view. Test them with hand-written operations, no LLM. Then draft the prompt and run it on
-`pilot`, chunked by hand until the planner lands.
+Waiting on: the evaluator and judge (task A) for any score; the shared chunk planner and token counter (task A), which
+replace the stand-in `pipelines/chunks.py`; retrieval and selection (task C) for the final comparison.
+
+Code: `src/agentda/ledger/` (operations, ledger and checks, view, settings), `src/agentda/pipelines/p2_ledger.py`.
+Switches: `pipeline.ledger` in the config. Every optional prompt part is a versioned file named there; leaving it out
+switches the part off in the prompt and in the code. Each meeting's `pred_info` holds the full operation log, and
+`meta.json` the counts of applied and rejected operations.
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
-its own prompt file (e.g. `prompts/p2_prefix/v001.md`) and agree on it together; after a run uses it, a change
-is a new version for both of you.
+its own prompt files (`prompts/p2_prefix/{task,items,examples}/`; proposed, not agreed yet) and agree on them
+together; after a run uses one, a change is a new version for both of you.
 
 **Hard examples** in the prefix come from AMI teams that are in neither dev nor test, so no tuning data leaks
 into the prompt.
@@ -60,8 +64,23 @@ into the prompt.
   to its resolution later.
 - 4K core on AMI — an average dev meeting is about 14.7K tokens plain, so 4K gives about 4 chunks; at 8K the
   ledger would carry little. Revisit once T4 recommends a core size.
-- Rendering: _to decide_ (see the overview; role + time give about 50% more chunks).
+- Rendering: plain lines, plus one speaker list with roles per prompt — AMI action items name people by role, so the
+  model needs the roles; a four-line list gives them without the 60% longer transcript of role + time.
+- First version: AMI's three item types, no proposals — AMI has no gold for them (see the limit above). Closure is
+  therefore not built: it would have nothing to close.
+- `update` may change the description and a problem's status — a later chunk often makes an item more precise, and
+  the description is what is scored. The old wording stays in the operation log.
+- A quote that is not in the cited utterances is searched up to 5 utterances away; if found there, those utterances join
+  the evidence, else the operation is rejected — in the first smoke run all 4 rejected quotes were real, and 3 were in
+  a line close to the cited one (the model cites the "yeah" and quotes the statement).
+- One bad operation is rejected alone, and a chunk that fails twice is skipped — one mistake must not cost a meeting.
+- Reference run with the ledger hidden (exp01) — B0 reads the whole meeting, so B0 against the ledger would mix the
+  effect of chunking with the effect of the ledger.
+- Evidence = the utterances the writer cites, until task C's retrieval and selection exist — provisional, but it lets
+  runs be scored.
 
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
+| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | — | — | planned |
+| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | — | — | planned |

@@ -36,13 +36,15 @@ P2 (tasks C–G) builds a multi-stage pipeline on top: see `concepts/p2-overview
 ## Layout
 ```
 PROTOCOL.md     rules for tasks, experiments, numbers, data and docs — follow it
-configs/base/   standard_ami.yaml (base extraction config), judge.yaml (judge config)
-prompts/        standard/vNNN.md (extraction), judge/vNNN.md (owner writes final version)
+configs/base/   standard_ami.yaml, p2_ledger_ami.yaml (base extraction configs), judge.yaml (judge config)
+configs/smoke/  end-to-end checks on a small hosted model; never a result
+prompts/        standard/vNNN.md (extraction), judge/vNNN.md (owner writes final version),
+                p2_prefix/<part>/vNNN.md (shared by tasks D and E), p2_ledger/<part>/vNNN.md
 splits/ami.json test, dev and pilot meeting IDs (official AMI full-corpus partition, source cited inside)
 tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, NOTE.md}; _template/
 concepts/       ami-data-model.md, matching-and-metrics.md, p2-overview.md
 results/        results.csv — one row per scoring (in git)
-src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
+src/agentda/    schema/, loaders/ami.py, llm/client.py, ledger/, pipelines/, eval/, prompts.py, runs.py
 scripts/        prepare_ami.py, predict.py, score.py
 notebooks/      colab_predict.ipynb — predict.py on Colab, llama-server or vLLM inside the runtime (no tunnel), runs on Drive
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting
