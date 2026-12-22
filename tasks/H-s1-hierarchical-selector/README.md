@@ -18,6 +18,12 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
 - Done: exp04 (chunks of 128): AP 0.176 ± 0.004, recall 0.90 at 35.3% selected; failed its rule, adopted by the
   owner. Current default: `configs/base/selector_b.yaml` (fine-tuned, chunk 128, 4 chunks per step).
 - Done: dev error analysis of exp04 (`scripts/analyze_selector.py`): see the exp04 NOTE, section Analysis.
+- How the current model behaves (interpretation of that analysis, not measured directly): it scores how much
+  product-relevant content an act carries on its own, close to AMI's notion of summary-worthy; it does not separate
+  a proposal from an adopted decision; and it gives little weight to context, so short replies and continuations
+  of split sentences score low. The long acts that carry an item's content are kept; the misses that lose
+  information are short acts whose meaning depends on the act before, often the reply that settles a kept
+  proposal. How much it keeps per meeting follows the amount of design discussion, not the number of items.
 - Next: give each dialogue act the context it lacks, within Design B.
 
 ## Decisions
