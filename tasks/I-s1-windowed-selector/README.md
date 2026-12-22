@@ -15,7 +15,8 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
   `scripts/predict_selector_a.py`; CPU smoke run (1 train / 1 dev meeting, 1 epoch) trains, saves, reloads and scores.
 - Done: evaluation (`selector_a.metrics`, `scripts/score_selector_a.py` -> `<run>/metrics/<split>.json` + a row in
   `results/selector_a.csv`); threshold, AP, budgets, distances and buckets checked identical to Design B's code.
-- Next: Kaggle notebook and exp01 (k = 3, 3 seeds).
+- Done: Kaggle notebook `notebooks/kaggle_selector_a.ipynb` (2 runs at a time on T4 x2, then dev scoring).
+- Next: exp01 (k = 3, 3 seeds) on Kaggle.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
@@ -36,3 +37,4 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 ## Experiments
 | Exp | Question | Runs (train · score) | Result | Status |
 |-----|----------|----------------------|--------|--------|
+| [exp01](experiments/exp01_k3/NOTE.md) | k = 3: how well does Design A select evidence, and does it beat Design B? | — | — | planned |

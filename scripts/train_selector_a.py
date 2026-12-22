@@ -66,7 +66,7 @@ def main() -> None:
         best = train(model, train_loader, dev_loader, cfg.train, pos_weight, on_log)
 
     model.load_state_dict(best["state"])
-    model.save_pretrained(run_dir / "model")
+    model.half().save_pretrained(run_dir / "model")  # fp16 on disk: half the size; load_model reads it back as fp32
     tokenizer.save_pretrained(run_dir / "model")
     write_json(run_dir / "scores" / f"{cfg.dataset.val_split}.json", best["dev_scores"])
     meta.update({
