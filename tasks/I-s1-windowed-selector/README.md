@@ -16,7 +16,9 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 - Done: evaluation (`selector_a.metrics`, `scripts/score_selector_a.py` -> `<run>/metrics/<split>.json` + a row in
   `results/selector_a.csv`); threshold, AP, budgets, distances and buckets checked identical to Design B's code.
 - Done: Kaggle notebook `notebooks/kaggle_selector_a.ipynb` (2 runs at a time on T4 x2, then dev scoring).
-- Next: exp01 (k = 3, 3 seeds) on Kaggle.
+- Done: exp01 (k = 3): dev AP 0.212 ± 0.004 (Design B exp05: 0.167), recall 0.90 at 34.8% selected (B: 35.8%);
+  recall flat across distance buckets.
+- Next: exp02 k = 0, exp03 k = 5, exp04 k = 10.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
@@ -37,4 +39,4 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 ## Experiments
 | Exp | Question | Runs (train · score) | Result | Status |
 |-----|----------|----------------------|--------|--------|
-| [exp01](experiments/exp01_k3/NOTE.md) | k = 3: how well does Design A select evidence, and does it beat Design B? | — | — | planned |
+| [exp01](experiments/exp01_k3/NOTE.md) | k = 3: how well does Design A select evidence, and does it beat Design B? | 3 runs · metrics/dev.json | AP 0.212 ± 0.004 · R 0.90 at 34.8% selected · R@20% 0.706 · beats B (0.167) | done |

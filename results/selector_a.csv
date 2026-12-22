@@ -1,0 +1,4 @@
+run_id,experiment,encoder,k,seed,split,threshold_split,target_recall,threshold,p,r,f1,average_precision,selected_fraction,random_floor_r,pair_recall,r_at_budget,recall_suggest,recall_short,date
+2026-12-22_0529_exp01_k3_seed42,exp01_k3,microsoft/deberta-v3-base,3,42,dev,dev,0.9,0.044266,0.0918,0.9005,0.1665,0.2113,0.3514,0.3694,0.7087,0.1:0.4639 0.2:0.7014 0.3:0.8539,0.9489,0.5,2026-12-22
+2026-12-22_0529_exp01_k3_seed43,exp01_k3,microsoft/deberta-v3-base,3,43,dev,dev,0.9,0.017376,0.0917,0.9005,0.1664,0.2084,0.3518,0.3681,0.6457,0.1:0.4526 0.2:0.6934 0.3:0.8411,0.9432,0.375,2026-12-22
+2026-12-22_0604_exp01_k3_seed44,exp01_k3,microsoft/deberta-v3-base,3,44,dev,dev,0.9,0.03775,0.0944,0.9005,0.1709,0.2166,0.3416,0.3627,0.7087,0.1:0.4719 0.2:0.7223 0.3:0.8571,0.9261,0.5,2026-12-22
