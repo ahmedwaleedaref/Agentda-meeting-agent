@@ -34,5 +34,5 @@ The difference is 0.018 AP. The rule does not say whose seed std counts; read wi
 decided by the owner after the runs, the stricter reading with exp03's own std, 2 × 0.010 = 0.020, would have
 failed narrowly), exp05 beats exp03 and the sequence layer is kept. It helps through steadier training and a
 little everywhere, not through the short replies it was meant to fix: distance-1 recall is the same with and
-without it. The model needs context it does not get from one utterance vector per dialogue act; see the dev
-analysis in the task README (split sentences, length baseline).
+without it. The model needs context it does not get from one utterance vector per dialogue act; see the
+Analysis section of the exp04 NOTE (split sentences, length baseline).

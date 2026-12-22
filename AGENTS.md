@@ -42,7 +42,7 @@ tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, N
 concepts/       ami-data-model.md, matching-and-metrics.md
 results/        results.csv — one row per scoring (in git)
 src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py, selector/ (S1, needs the selector extra)
-scripts/        prepare_ami.py, predict.py, score.py, make_train_split.py, train_selector.py, predict_selector.py, score_selector.py
+scripts/        prepare_ami.py, predict.py, score.py, make_train_split.py, train_selector.py, predict_selector.py, score_selector.py, analyze_selector.py
 notebooks/      colab_predict.ipynb — predict.py on Colab, llama-server or vLLM inside the runtime (no tunnel), runs on Drive
                 kaggle_selector.ipynb — train_selector.py + score_selector.py on Kaggle 2x T4
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting

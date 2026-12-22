@@ -67,6 +67,7 @@ uv run --extra selector python scripts/make_train_split.py --data-root data/AMI 
 uv run --extra selector python scripts/train_selector.py --config tasks/H-s1-hierarchical-selector/experiments/exp01_frozen/config.yaml --seed 42
 uv run --extra selector python scripts/score_selector.py --run runs/<run_id> --split dev
 uv run --extra selector python scripts/predict_selector.py --run runs/<run_id> --split test --allow-test   # once per final setup
+uv run --extra selector python scripts/analyze_selector.py --split dev --run runs/<run_id> --review ES2011b  # error analysis, read-only
 ```
 On Kaggle (2× T4): [notebooks/kaggle_selector.ipynb](notebooks/kaggle_selector.ipynb). Each scoring adds a row to
 `results/selector.csv`.

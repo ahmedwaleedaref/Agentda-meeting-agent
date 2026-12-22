@@ -17,7 +17,8 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
 - Done: exp03 (no sequence layer): AP 0.150 ± 0.010; the layer is kept.
 - Done: exp04 (chunks of 128): AP 0.176 ± 0.004, recall 0.90 at 35.3% selected; failed its rule, adopted by the
   owner. Current default: `configs/base/selector_b.yaml` (fine-tuned, chunk 128, 4 chunks per step).
-- Next: give each dialogue act the context it lacks, within Design B (see Dev analysis).
+- Done: dev error analysis of exp04 (`scripts/analyze_selector.py`): see the exp04 NOTE, section Analysis.
+- Next: give each dialogue act the context it lacks, within Design B.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on; "abstract"
@@ -52,26 +53,3 @@ Design B encodes each utterance alone, then a Transformer over a chunk of uttera
 | [exp03](experiments/exp03_no_sequence/NOTE.md) | No sequence layer (vs exp05): what does it buy on our task? | 3 runs · s01_dev | AP 0.150 ± 0.010 vs exp05 0.167 ± 0.002 · layer kept (steadier training, not distance-1 recall) | done |
 | [exp04](experiments/exp04_chunk128/NOTE.md) | Chunks of 128 (vs exp05): does more reach help long-distance evidence? | 3 runs · s01_dev | AP 0.176 ± 0.004 · R 0.90 at 35.3% selected · ">30" recall fell (rule failed) · adopted by owner | done |
 | [exp05](experiments/exp05_finetune_accum8/NOTE.md) | exp02 with 8 chunks per optimizer step: is the instability the step size? | 3 runs · s01_dev | AP 0.167 ± 0.002 · R 0.90 at 35.8% selected · R@20% 0.657 · stable · adopted | done |
-
-## Dev analysis (after exp05, exp04)
-On the downloaded dev predictions (exp05, exp04; 3 seeds each). Ad-hoc scripts, not yet in `scripts/`.
-- **Length explains most of the ranking.** Words per dialogue act alone: AP 0.123, recall 0.60 at a 20% budget
-  (model exp04: 0.176, 0.66; random 0.036, 0.19; position in meeting 0.042, 0.23). Inside each length band the
-  model's AP is about twice the band's evidence rate, so it adds content signal beyond length.
-- **Short replies are not the problem.** 1–2-word acts: 6,137 on dev, 1 evidence. Recall at τ (exp04) by length:
-  3–5 words 0.60, 6–10 0.84, 11–20 0.95, 21+ 0.99.
-- **Missed evidence (20 sampled, exp04 seed 42), by hand:** about 10 are later pieces of a sentence split across
-  dialogue acts ("and we can uh expand them.", "'cause some of these are not as easy to hold."), encoded without
-  their first half; about 6 have doubtful labels ("Marketing , right . Um ."); about 4 are real content misses.
-- **High-scoring negatives (20 sampled from the top 300)** are all substantive proposals or problems
-  ("I reckon we're gonna have to have a number keypad anyway ."): summlink links a few representative utterances
-  per item, so precision against it understates the model.
-- **Labels inside split sentences are inconsistent.** A split sentence = consecutive acts of one speaker where the
-  earlier act has no `.`, `?`, `!`. Of split sentences containing evidence, only 9% have every piece linked (dev 18
-  of 201, train 80 of 877); in the rest about 40% of pieces are linked. Giving the pieces of a sentence a shared
-  score (post-hoc, no retraining) raises distance-1 recall (0.877 → 0.898) but lowers AP (0.176 → 0.137): the
-  unlinked pieces become false positives.
-- So the model lacks context — the first half of a split sentence — and the dialogue-act labels punish any
-  consistent treatment of split sentences. Candidate next steps inside Design B: sentence units (merge split acts
-  before encoding; a unit is evidence if any piece is), an auxiliary extractive-summary head, and a sentence-level
-  metric next to the official dialogue-act one (the gold unit is a team decision: it affects every design).
