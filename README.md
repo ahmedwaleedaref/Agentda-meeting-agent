@@ -14,7 +14,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 |----|-------|-------|--------|
 | [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator | `<owner>` | in progress — loaders done, evaluator not yet |
 | [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | `<owner>` | in progress — run scripts done, LLM client + pipeline not yet |
-| [H](tasks/H-s1-hierarchical-selector/README.md) | S1 selector, Design B (hierarchical) | `<owner>` | in progress — code, configs and Kaggle notebook done, no run yet |
+| [H](tasks/H-s1-hierarchical-selector/README.md) | S1 selector, Design B (hierarchical) | Ahmed Nader | in progress — exp01–exp05 run; default chunk 128, dev AP 0.176, recall 0.90 at 35% selected |
 
 New task: copy `tasks/_template/` to `tasks/<ID>-<slug>/` and add a row here.
 

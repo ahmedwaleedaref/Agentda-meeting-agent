@@ -1,5 +1,5 @@
 # H — S1 selector, Design B (hierarchical)
-Owner: <owner>
+Owner: Ahmed Nader
 
 ## Goal
 S1 of pipeline P1: for every dialogue act of a meeting, decide whether it could be evidence for any item
