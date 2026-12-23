@@ -1,4 +1,4 @@
-"""Tests for the selector_a data pipeline: windows, sampler and collator (needs the selector-a extra)."""
+"""Tests for the selector_a data pipeline: windows, sampler and collator (needs the selector extra)."""
 
 from pathlib import Path
 

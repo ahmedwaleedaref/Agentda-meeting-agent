@@ -19,6 +19,9 @@ Design A puts each utterance in the middle of its ±k neighbours and runs the wh
 - Done: exp01 (k = 3): dev AP 0.212 ± 0.004 (Design B exp05: 0.167), recall 0.90 at 34.8% selected (B: 35.8%);
   recall flat across distance buckets.
 - Next: exp02 k = 0, exp03 k = 5, exp04 k = 10.
+- Branch `I/s1-windowed-on-scaffold` = this work on top of task H's scaffold (`H/s1-selector`), using its
+  `selector` uv extra (torch 2.16.0, transformers 5.27.1; DeBERTa forward + backward checked). exp01 above was run
+  on `I/s1-windowed-selector` @ 04644ec with torch 2.14.1 / transformers 5.20.1.
 
 ## Decisions
 - Gold = union of summlink evidence over action items, decisions and problems — what S1 is scored on.
