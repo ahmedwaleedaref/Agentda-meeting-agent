@@ -31,7 +31,8 @@ to keep and why.
 Baseline built: every chunk written on its own, then duplicates merged by an entailment model. Tested without an LLM
 (`tests/test_merge.py`); the merge itself is checked on gold items (`scripts/check_merge.py`).
 exp01 ran on the pilot and was read by hand: there were only 2 duplicates in 67 items, and 2 of the 3 merges were wrong, so
-the merge should not run on dev unchanged. The writer is the larger problem (too many decisions, missed tasks).
+the merge should not run on dev unchanged. Most items are valid, but the writer misses
+some tasks and problems, and the quote check rejects real items.
 **Next:** the writer, agreed with Abo Dief because the prompts are shared; `v001` is now used, so changes go into `v002` files.
 
 Waiting on: the evaluator and judge (task A) for any score; retrieval and selection (task C) for the final comparison.
@@ -49,6 +50,10 @@ cuts · conflict adjudication.
 a new version for both of us.
 
 ## Decisions
+- Success is gold items found and our items valid by our definitions, not a count close to gold — AMI's gold is one
+  annotator's selective summary, so many correct items have no gold (design, §13.9). Extra items are checked by hand.
+- Prompt rules come from the item definitions, not from patterns in AMI — its meetings are scripted role play, so a rule
+  such as "tasks come at the end" would fit AMI and not our own meetings.
 - Independent chunks + merge as the rival to the ledger — BooookScore: hierarchical merging beat incremental
   updating on every error type except inconsistency, and weaker models lost far more with incremental (a drop
   of 6.6 points for GPT-4, about 17 for GPT-3.5 and Mixtral), because each hierarchical call does one simple job.
@@ -84,4 +89,4 @@ a new version for both of us.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 3 merged (2 wrong), 1 duplicate missed; 64 left for 28 gold (read by hand) | run done, not scored |
+| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 11 of 28 gold items found, 6 in part; 59 of 67 items valid; 3 merged, 2 of them wrong (read by hand) | run done, not scored |

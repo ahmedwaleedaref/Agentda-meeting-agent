@@ -18,7 +18,26 @@ Counts from `meta.json`: 13 chunks, 69 operations, 2 rejected (quote not found),
 | Action items | 8 | 8 | 7 |
 | All | 67 | 64 | 28 |
 
-Everything below was read by hand against the transcript; it is not a score.
+Everything below was read by hand against the transcript, by one reader; it is not a score. AMI's gold is incomplete, so the
+number of items is not a target. Two questions count: are the gold items found, and are our items valid by our definitions?
+
+**Gold items found:** 11 of 28, and 6 more in part or as another type. The 11 missed:
+
+| Why it was missed | Count | Gold items |
+|-------------------|-------|------------|
+| Task from the scenario's instructions, read out or only named, not written | 4 | IS1008b u588, u589, u591; TS3004b u1223 |
+| Problem not written, only the decision or change around it | 3 | TS3004b: wrong target group; television only; recognising all brands |
+| "We leave the stand" read as postponed | 2 | ES2011b u311–u319 |
+| Written, then rejected by the quote check | 1 | ES2011b u599 |
+| Excluded by our definition (trouble with the laptops) | 1 | ES2011b u24–u113 |
+
+**Valid items:** 59 of the 67 written. A decision can be agreed, unchallenged (stated firmly, nobody objects), announced or
+reported, as in the design. Not valid: 2 ideas left open (TS3004b D8, D14), 1 misread (ES2011b D9), 1 invented detail
+(ES2011b D10: "incoming calls"; the talk is about the locator beep), 1 wrong owner (IS1008b A3: the Project Manager, not the
+Marketing Expert). Borderline: TS3004b D16, "maybe" at first and accepted in passing later. Out of date by the end of the
+meeting: TS3004b D2 and D5, for people over forty, while D23 says younger than forty.
+
+**Quote check:** both rejected items were real. The model had left a stutter out of its quote ("o onl use only").
 
 **What counts as a duplicate:** two items that say the same thing. If one says something the other does not, they are separate.
 
@@ -29,22 +48,18 @@ Everything below was read by hand against the transcript; it is not a score.
 - D9 + D10, wrong: "no play and pause buttons" and "no previous-channel button". Without the "not" the model keeps them
   apart, but it does not join every pair of negated sentences.
 
-| Failure category | Count | Cases |
-|------------------|-------|-------|
-| Two different items merged | 2 | TS3004b D1/D12, D9/D10 |
-| Duplicate the merge missed | 1 | ES2011b D13/D14: one scroll wheel, written once as a mouse pad and once as an iPod wheel |
-| Contradiction left in the output | 1 | TS3004b D2 "forty and older" / D23 "younger than forty": the team corrected itself |
-| Task never written | 3 | IS1008b u588, u589, u591: the individual tasks for the next meeting |
-| Invented detail | 1 | ES2011b D10: "incoming calls"; the talk is about the locator beep |
+**Duplicate missed:** ES2011b D13/D14: one scroll wheel, written once as a mouse pad and once as an iPod wheel.
 
 **Related, but not duplicates** (each says something the other does not): ES2011b P1/P2; TS3004b D3/D28, D4/D24, D4/D25,
 D12/D29. The 9 one-way pairs are not duplicates either, for the same reason.
 
 ## Conclusion
+Most of what the writer records is valid, also where AMI has no gold for it. It leaves out some
+tasks and the problems behind some decisions, and the quote check loses real items. The missed tasks come from AMI's script,
+so they are no reason to tune the prompt.
+
 Independent chunks repeated themselves less than expected: 2 duplicates in 67 items, of which the merge found 1. It also
 joined 2 pairs that should stay apart, so on the pilot it did more harm than good and should not run on dev unchanged. The
 dev check did not show this: gold descriptions are short, make one statement each and are rarely negated.
 
-Duplicates are not the main problem. Without any, 65 items would remain against 28 gold ones: the writer records too many
-decisions and misses clear tasks. AMI's gold is brief and often puts several decisions in one item, so part of the difference
-is not an error. Next: improve the writer, together with task D, which uses the same prompts.
+Next: the quote check, together with task D, which uses it too.
