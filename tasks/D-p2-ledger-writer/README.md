@@ -60,7 +60,8 @@ switches the part off in the prompt and in the code. `meta.json` holds the count
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
 its own prompt files (`prompts/p2_prefix/{task,items,examples}/`, agreed). Runs have used `v001`, so a change is a
-new version for both of you.
+new version for both of you. `items/v002` is a **draft, not agreed yet**: it aims at gold items that were
+recorded only as another type. Do not run it before Yasser agrees.
 
 **Hard examples** in the prefix come from AMI teams that are in neither dev nor test, so no tuning data leaks
 into the prompt.
