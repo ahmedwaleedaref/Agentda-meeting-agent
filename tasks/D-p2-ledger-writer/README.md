@@ -45,8 +45,16 @@ replace the stand-in `pipelines/chunks.py`; retrieval and selection (task C) for
 
 Code: `src/agentda/ledger/` (operations, ledger and checks, view, settings), `src/agentda/pipelines/p2_ledger.py`.
 Switches: `pipeline.ledger` in the config. Every optional prompt part is a versioned file named there; leaving it out
-switches the part off in the prompt and in the code. Each meeting's `pred_info` holds the full operation log, and
-`meta.json` the counts of applied and rejected operations.
+switches the part off in the prompt and in the code. `meta.json` holds the counts of applied and rejected operations.
+
+**Tracing a predicted item**, all in the meeting's `pred_info` file (example: the first decision):
+1. `output_ids["decisions"][0]` → its ledger ID, e.g. `D5`.
+2. `events` with `item: D5`, or with `D5` in `changes` → every operation that made or changed it, with the values before
+   and after, and the chunk.
+3. `usage` with that `chunk` → `cache_key`; `.cache/llm/<cache_key>.json` has the full prompt and answer. After a run on
+   Colab, copy `.cache/llm/` back together with the run folder.
+
+exp01 and exp02 ran before steps 1 and 3 and `changes` existed.
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
 its own prompt files (`prompts/p2_prefix/{task,items,examples}/`, agreed). Runs have used `v001`, so a change is a
@@ -75,6 +83,8 @@ into the prompt.
 - A quote that is not in the cited utterances is searched up to 5 utterances away; if found there, those utterances join
   the evidence, else the operation is rejected — in the first smoke run all 4 rejected quotes were real, and 3 were in
   a line close to the cited one (the model cites the "yeah" and quotes the statement).
+- Code logs its own changes too, not only the model's operations — a link that resolves a problem, or an utterance added by
+  the quote check, changed items in exp01 and exp02 without a trace.
 - One bad operation is rejected alone, and a chunk that fails twice is skipped — one mistake must not cost a meeting.
 - Reference run with the ledger hidden (exp01) — B0 reads the whole meeting, so B0 against the ledger would mix the
   effect of chunking with the effect of the ledger.

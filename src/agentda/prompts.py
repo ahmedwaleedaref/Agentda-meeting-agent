@@ -33,7 +33,14 @@ def fill_template(template: str, values: dict[str, str]) -> str:
     if names != set(values):
         raise ValueError(f"template has placeholders {sorted(names)}, but the values are {sorted(values)}")
 
-    def value_of(match: re.Match[str]) -> str:
-        return values[match.group(1)]
+    parts: list[str] = []
+    position = 0  # everything before this position is already in ``parts``
 
-    return _PLACEHOLDER.sub(value_of, template)
+    for match in _PLACEHOLDER.finditer(template):
+        name = match.group(1)
+        parts.append(template[position : match.start()])
+        parts.append(values[name])
+        position = match.end()
+
+    parts.append(template[position:])
+    return "".join(parts)

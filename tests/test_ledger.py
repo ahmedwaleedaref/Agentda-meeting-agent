@@ -257,3 +257,59 @@ def test_new_item_is_required() -> None:
 def test_other_operations_need_the_view() -> None:
     with pytest.raises(ValueError, match="view"):
         LedgerConfig(prefix=[], operations={"new_item": "n.md", "mention": "m.md"})
+
+
+# --- history --------------------------------------------------------------------------------------
+
+
+def test_update_logs_what_it_changed(ledger: Ledger) -> None:
+    new_desc = "The cover gets a stronger clip if it is cheap."
+    apply(
+        ledger,
+        CHUNK_2,
+        {"op": "update", "item": "D1", "evidence": ["u5"], "quote": "only if it is cheap", "desc": new_desc},
+    )
+
+    changes = ledger.events[-1].changes
+    assert len(changes) == 2
+    assert changes[0].model_dump() == {
+        "item": "D1",
+        "field": "desc",
+        "before": "The cover gets a stronger clip.",
+        "after": new_desc,
+    }
+    assert changes[1].model_dump() == {
+        "item": "D1",
+        "field": "evidence",
+        "before": ["u2", "u3"],
+        "after": ["u2", "u3", "u5"],
+    }
+
+
+def test_link_logs_that_it_resolved_the_problem(ledger: Ledger) -> None:
+    apply(ledger, CHUNK_2, {"op": "link", "source": "D1", "kind": "resolves", "target": "P1"})
+
+    changes = ledger.events[-1].changes
+    assert len(changes) == 1
+    assert changes[0].model_dump() == {"item": "P1", "field": "status", "before": "open", "after": "resolved"}
+
+
+def test_rejected_operation_logs_no_change(ledger: Ledger) -> None:
+    apply(
+        ledger,
+        CHUNK_2,
+        {"op": "update", "item": "D1", "evidence": ["u5"], "quote": "never said this", "desc": "Something else."},
+    )
+
+    assert ledger.events[-1].rejected == "quote_not_found"
+    assert ledger.events[-1].changes == []
+    assert ledger.items["D1"].desc == "The cover gets a stronger clip."
+
+
+def test_evidence_added_by_the_quote_check_is_logged() -> None:
+    ledger = Ledger(enabled=ALL_OPERATIONS, check_quotes=True)
+    # The model quotes u2 but cites only the "yeah" in u3.
+    apply(ledger, CHUNK_1, new_item("decision", ["u3"], "use a stronger clip", "A stronger clip."))
+
+    assert ledger.events[0].evidence_from_quote == ["u2"]
+    assert ledger.items["D1"].evidence == ["u3", "u2"]

@@ -1,11 +1,16 @@
-"""Tests for chunking, prompt building and the ledger configs (no network)."""
+"""Tests for chunking, prompt building, the ledger configs and the whole pipeline (no network)."""
 
+import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from agentda.ledger.config import LedgerConfig
 from agentda.ledger.ledger import Ledger
+from agentda.llm.client import LLMConfig, Message
+from agentda.loaders.ami import load_meeting
+from agentda.pipelines import p2_ledger
 from agentda.pipelines.chunks import CHARS_PER_TOKEN, plan_chunks
 from agentda.pipelines.p2_ledger import build_prompt
 from agentda.prompts import fill_template, read_prompt
@@ -105,3 +110,70 @@ def test_finish_meta_sums_counts() -> None:
     info_b = {"n_invalid_ids": 0, "failures": [], "usage": [], "counts": {"operations": 3}}
     meta = finish_meta({}, {"A": info_a, "B": info_b}, n_expected=2)
     assert meta["counts"] == {"operations": 8, "rejected": 1}  # 5 + 3, 1 + 0
+
+
+# --- the whole pipeline ---------------------------------------------------------------------------
+
+
+def test_pipeline_retries_and_every_item_can_be_traced(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two chunks with scripted answers; the first answer is unusable, so chunk 1 needs two calls."""
+    clip = {
+        "op": "new_item",
+        "type": "decision",
+        "evidence": ["u4"],
+        "quote": "go with the stronger clip",
+        "desc": "The cover gets a stronger clip.",
+    }
+    yellow = {
+        "op": "new_item",
+        "type": "decision",
+        "evidence": ["u7"],
+        "quote": "yellow case then",
+        "desc": "The case will be yellow.",
+    }
+    cancel_clip = {
+        "op": "cancel",
+        "item": "D1",
+        "evidence": ["u7"],
+        "quote": "yellow case then",
+        "reason": "reversed",
+    }
+    answers = [
+        "Sorry, I cannot do that.",
+        json.dumps({"operations": [clip]}),
+        json.dumps({"operations": [cancel_clip, yellow]}),
+    ]
+    requests: list[list[Message]] = []
+
+    def scripted_chat(messages: list[Message], cfg: LLMConfig) -> tuple[str, dict[str, Any]]:
+        requests.append(list(messages))
+        call_number = len(requests)
+        return answers[call_number - 1], {"finish_reason": "stop", "cache_key": f"call-{call_number}"}
+
+    monkeypatch.setattr(p2_ledger, "chat", scripted_chat)
+    cfg = load_run_config(LEDGER_CONFIGS[0])
+    assert cfg.pipeline.ledger is not None
+    cfg.pipeline.ledger.chunk_tokens = 110  # cuts the toy meeting (10 utterances) into 2 chunks
+
+    ann, info = p2_ledger.run(load_meeting(REPO / "tests/fixtures/toy/TOY01a"), cfg)
+
+    # The retry shows the model its own answer. Chunk 2 sees the item found in chunk 1.
+    assert len(requests) == 3
+    assert requests[1][1] == {"role": "assistant", "content": "Sorry, I cannot do that."}
+    assert "D1 [decision]: The cover gets a stronger clip." in requests[2][0]["content"]
+    assert info["failures"] == ["chunk 1, attempt 1: no JSON object found in the output"]
+
+    # D1 is cancelled, so the only predicted decision is D2.
+    assert len(ann.decisions) == 1
+    assert ann.decisions[0].desc == "The case will be yellow."
+    assert ann.decisions[0].evidence == ["TOY01a.A.dialog-act.toy.7"]
+    assert info["output_ids"] == {"action_items": [], "decisions": ["D2"], "problems": []}
+
+    # From the predicted item back to the model call that wrote it: D2 -> chunk 2 -> call 3.
+    event = info["events"][-1]
+    assert event["item"] == "D2"
+    assert event["chunk"] == 2
+    call = info["usage"][-1]
+    assert call["chunk"] == 2
+    assert call["attempt"] == 1
+    assert call["cache_key"] == "call-3"
