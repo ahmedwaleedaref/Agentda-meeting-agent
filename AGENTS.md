@@ -32,6 +32,23 @@ P2 (tasks C–G) builds a multi-stage pipeline on top: see `concepts/p2-overview
   Sort keys are small named functions (e.g. `_start_time`). Prefer plain `if/elif` over lookup
   tables + `getattr`. This applies to tests too.
 - Schema changes: new fields are **optional with defaults**, so old files keep loading.
+- **Write for a teammate who sees the code for the first time**; more lines are fine if they read faster:
+  - Put a blank line between the steps of a function, and give a complex condition or value a name first.
+  - Handle the special cases first and `return` or `raise` early, so the main path stays unindented.
+  - Name things after what they hold (`quoted_ids`, `chunk_records`), not `data`, `result` or `tmp`.
+  - Comments give the reason or an example; the code itself says what it does.
+- Before writing a loader, pipeline, script or test, read the closest existing one and follow its structure.
+- Extract a shared helper at the third use; two similar pieces of code may stay separate.
+
+## Making a change
+- **Small steps:** one logical change at a time, with `uv run pytest` passing before the next one starts.
+- **Stay in scope:** change only what the task needs. Report other problems you notice to the owner. The style rules
+  apply to new and changed code; old code is not rewritten just to match them.
+- **Know why before you simplify:** odd-looking code often has a reason. Look in the task README's Decisions, the
+  comments and `git log` first.
+- **A refactor keeps behaviour identical:** the existing tests pass without edits. For pipeline code, also rerun a finished
+  run's config from `.cache/llm/`: every call is a cache hit and the predictions are the same.
+- Keep refactoring and behaviour changes apart, so each can be reviewed and committed on its own.
 
 ## Layout
 ```
