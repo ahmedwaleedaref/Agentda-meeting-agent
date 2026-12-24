@@ -22,7 +22,7 @@ from agentda.ledger.operations import (
     OperationName,
     Update,
 )
-from agentda.ledger.quotes import find_quote_nearby, quote_matches
+from agentda.ledger.quotes import find_quote_nearby, quote_matches, quote_matches_tolerantly
 from agentda.pipelines.chunks import Chunk
 from agentda.schema import ActionItem, Decision, Meeting, MeetingAnn, Problem
 
@@ -76,6 +76,7 @@ class LedgerEvent(BaseModel):
     item: str | None = None  # the item it created or changed
     changes: list[Change] = []  # what it changed in items that already existed
     evidence_from_quote: list[str] = []  # utterances the model quoted but did not cite, added by the quote check
+    tolerated_quote: bool = False  # the quote was only found by the tolerant match
     rejected: RejectReason | None = None  # None = applied
     detail: str | None = None
 
@@ -83,9 +84,10 @@ class LedgerEvent(BaseModel):
 class Ledger:
     """Items found so far. ``apply_answer`` is the only method that changes it."""
 
-    def __init__(self, enabled: set[OperationName], check_quotes: bool) -> None:
+    def __init__(self, enabled: set[OperationName], check_quotes: bool, tolerant_quotes: bool = False) -> None:
         self.enabled = enabled
         self.check_quotes = check_quotes
+        self.tolerant_quotes = tolerant_quotes
 
         self.items: dict[str, LedgerItem] = {}
         self.links: list[Link] = []
@@ -325,17 +327,18 @@ class Ledger:
             raise RejectedOperation("no_valid_evidence", f"none of {operation.evidence} is in chunk {chunk.number}")
 
         if self.check_quotes:
-            missing = self._check_quote(operation.quote, evidence, chunk)
+            missing = self._check_quote(operation.quote, evidence, chunk, event)
             event.evidence_from_quote = missing
             evidence.extend(missing)
 
         return evidence
 
-    def _check_quote(self, quote: str, evidence: list[str], chunk: Chunk) -> list[str]:
+    def _check_quote(self, quote: str, evidence: list[str], chunk: Chunk, event: LedgerEvent) -> list[str]:
         """Find the quote in the cited utterances or close to them.
 
         Returns the utterances that contain the quote but were not cited. A quote that is found nowhere
-        was probably invented, so the operation is rejected.
+        was probably invented, so the operation is rejected. With ``tolerant_quotes``, a quote without an
+        exact match gets a second, tolerant look first.
         """
         cited_texts: list[str] = []
         for short_id, text in chunk.texts.items():  # transcript order, whatever order the model used
@@ -344,9 +347,16 @@ class Ledger:
 
         if quote_matches(quote, cited_texts):
             return []
-
         quoted = find_quote_nearby(quote, evidence, chunk.texts)
+
+        if not quoted and self.tolerant_quotes:
+            event.tolerated_quote = True
+            if quote_matches_tolerantly(quote, cited_texts):
+                return []
+            quoted = find_quote_nearby(quote, evidence, chunk.texts, tolerant=True)
+
         if not quoted:
+            event.tolerated_quote = False
             raise RejectedOperation("quote_not_found", f"{quote!r} is not in or near {evidence}")
 
         missing: list[str] = []

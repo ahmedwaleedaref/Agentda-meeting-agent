@@ -50,7 +50,11 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
 
     chunks = plan_chunks(transcript.splitlines(), texts, settings.chunk_tokens)
 
-    ledger = Ledger(enabled=set(settings.operations), check_quotes=settings.check_quotes)
+    ledger = Ledger(
+        enabled=set(settings.operations),
+        check_quotes=settings.check_quotes,
+        tolerant_quotes=settings.tolerant_quotes,
+    )
     template = read_prompt(cfg.pipeline.prompt)
     speakers = render_speakers(meeting)
 
@@ -158,6 +162,9 @@ def count_operations(ledger: Ledger, n_chunks: int) -> dict[str, int]:
             counts["rejected"] += 1
             key = f"rejected_{event.rejected}"
         counts[key] = counts.get(key, 0) + 1
+
+        if event.tolerated_quote:
+            counts["tolerated_quotes"] = counts.get("tolerated_quotes", 0) + 1
 
     return counts
 

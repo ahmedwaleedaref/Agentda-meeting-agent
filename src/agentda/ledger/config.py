@@ -17,6 +17,7 @@ class LedgerConfig(BaseModel):
     speakers: str | None = None  # prompt file that introduces the speaker list; None = no list
     view: str | None = None  # prompt file that introduces the ledger; None = the model does not see it
     check_quotes: bool = True  # reject an operation whose quote is not in the utterances it cites
+    tolerant_quotes: bool = False  # with check_quotes: also accept real quotes with "..." or a repaired stutter
     chunk_tokens: int = Field(default=4000, gt=0)
 
     @model_validator(mode="after")

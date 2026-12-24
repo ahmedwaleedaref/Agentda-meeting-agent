@@ -38,8 +38,10 @@ cost.
 Writer built and tested without an LLM (`tests/test_ledger.py`, `tests/test_p2_ledger.py`). exp01 (ledger hidden) and
 exp02 (ledger visible) ran on `pilot` and were read by hand, not scored. With the ledger, no topic is recorded twice and
 changed decisions are corrected, but it finds no more gold items: 14 of the 17 gold items lost in exp02 are lost when the
-model reads the chunk, not in the ledger's code or the checks. The quote check rejects real quotes.
-**Next:** the quote check, then the shared `items` and `examples` prompts, both together with task E; then the `update` prompt.
+model reads the chunk, not in the ledger's code or the checks. The quote check rejects real quotes; `tolerant_quotes` fixes
+that and has only been tried on saved answers.
+**Next:** a run with `tolerant_quotes`; then the shared `items` and `examples` prompts, together with task E; then the
+`update` prompt.
 The reasons are in [exp02](experiments/exp02_ledger_pilot/NOTE.md).
 
 Waiting on: the evaluator and judge (task A) for any score; the shared chunk planner and token counter (task A), which
@@ -84,6 +86,9 @@ into the prompt.
 - A quote that is not in the cited utterances is searched up to 5 utterances away; if found there, those utterances join
   the evidence, else the operation is rejected — in the first smoke run all 4 rejected quotes were real, and 3 were in
   a line close to the cited one (the model cites the "yeah" and quotes the statement).
+- `tolerant_quotes` (off by default) gives a quote without an exact match a second look: words may be missing where the model
+  wrote "...", and stutters may be repaired, but "no" and "not" are never skipped — all 5 quotes rejected in exp01 and exp02
+  were real and only tidied up. Operations let in this way are marked `tolerated_quote` in `events`.
 - Code logs its own changes too, not only the model's operations — a link that resolves a problem, or an utterance added by
   the quote check, changed items in the first runs of exp01 and exp02 without a trace.
 - One bad operation is rejected alone, and a chunk that fails twice is skipped — one mistake must not cost a meeting.

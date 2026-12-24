@@ -29,6 +29,7 @@ pipeline:
     speakers: prompts/p2_ledger/speakers/v001.md
     view: prompts/p2_ledger/view/v001.md # remove it (and all operations but new_item) to hide the ledger
     check_quotes: true                   # reject an operation whose quote is not in its evidence
+    tolerant_quotes: false               # true: also accept real quotes with "..." or a repaired stutter
     chunk_tokens: 4000
 llm:
   base_url: http://127.0.0.1:8001/v1     # llama-server started inside the Colab runtime (no tunnel)
