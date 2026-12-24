@@ -38,10 +38,9 @@ cost.
 Writer built and tested without an LLM (`tests/test_ledger.py`, `tests/test_p2_ledger.py`). exp01 (ledger hidden) and
 exp02 (ledger visible) ran on `pilot` and were read by hand, not scored. With the ledger, no topic is recorded twice and
 changed decisions are corrected, but it finds no more gold items: 14 of the 17 gold items lost in exp02 are lost when the
-model reads the chunk, not in the ledger's code or the checks. The quote check rejects real quotes; `tolerant_quotes` fixes
-that and has only been tried on saved answers.
-**Next:** a run with `tolerant_quotes`; then the shared `items` and `examples` prompts, together with task E; then the
-`update` prompt.
+model reads the chunk, not in the ledger's code or the checks. The quote check rejected real quotes; `tolerant_quotes` fixes
+that (exp03), without finding more gold items.
+**Next:** the shared `items` and `examples` prompts, together with task E; then the `update` prompt. Keep `tolerant_quotes` on.
 The reasons are in [exp02](experiments/exp02_ledger_pilot/NOTE.md).
 
 Waiting on: the evaluator and judge (task A) for any score; the shared chunk planner and token counter (task A), which
@@ -102,4 +101,4 @@ into the prompt.
 |-----|----------|------------------------|--------|--------|
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
 | [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
-| [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | — | — | planned |
+| [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items, gold items found unchanged (read by hand) | run done, not scored |
