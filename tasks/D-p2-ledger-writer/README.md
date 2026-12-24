@@ -60,8 +60,8 @@ switches the part off in the prompt and in the code. `meta.json` holds the count
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
 its own prompt files (`prompts/p2_prefix/{task,items,examples}/`, agreed). Runs have used `v001`, so a change is a
-new version for both of you. `items/v002` is a **draft, not agreed yet**: it aims at gold items that were
-recorded only as another type. Do not run it before Yasser agrees.
+new version for both of you. `items/v002` aims at gold items that were recorded only
+as another type. Task D tries it in exp04; task E stays on `v001` until Yasser has reviewed it.
 
 **Hard examples** in the prefix come from AMI teams that are in neither dev nor test, so no tuning data leaks
 into the prompt.
@@ -103,3 +103,4 @@ into the prompt.
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
 | [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items, gold items found unchanged (read by hand) | run done, not scored |
+| [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Do clearer item definitions bring back gold items recorded as another type (pilot)? | — | — | planned |
