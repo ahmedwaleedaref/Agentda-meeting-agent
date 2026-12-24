@@ -6,8 +6,9 @@ from typing import Any
 import pytest
 
 from agentda.ledger.config import LedgerConfig
-from agentda.ledger.ledger import Ledger, find_quote_nearby, normalise, quote_matches
+from agentda.ledger.ledger import Ledger
 from agentda.ledger.operations import OperationName, parse_operations
+from agentda.ledger.quotes import find_quote_nearby, normalise, quote_matches
 from agentda.ledger.view import EMPTY_LEDGER, render_view
 from agentda.pipelines.chunks import Chunk
 from agentda.schema import Meeting
