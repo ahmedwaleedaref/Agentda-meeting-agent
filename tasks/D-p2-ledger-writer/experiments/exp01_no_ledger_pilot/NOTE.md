@@ -6,7 +6,10 @@ same model, chunks, prompt pieces and checks, so the difference between them is 
 others need the item IDs the view shows).
 **Setup:** Qwen3.8-27B UD-Q4_K_XL GGUF (llama.cpp v1.1.1, Colab L4) · frame v001, all prompt pieces v001 · judge — (scored
 later) · greedy · pilot · v1
-**Runs:** predict `2026-12-24_2216_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · score — (waiting for the evaluator)
+**Runs:** predict `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · score — (waiting for the evaluator)
+
+This run replays the saved answers of the Colab run `2026-12-24_2216_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` with the
+code that records traces. The predictions are identical; the time below is from the Colab run.
 
 ## Result
 Counts from `meta.json`: 13 chunks, 13 calls, 69 operations, 2 rejected (quote not found), 67 items, 0 failures; 59,934

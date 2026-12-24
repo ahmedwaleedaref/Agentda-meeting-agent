@@ -37,8 +37,10 @@ cost.
 ## Status
 Writer built and tested without an LLM (`tests/test_ledger.py`, `tests/test_p2_ledger.py`). exp01 (ledger hidden) and
 exp02 (ledger visible) ran on `pilot` and were read by hand, not scored. With the ledger, no topic is recorded twice and
-changed decisions are corrected, but it finds no more gold items. The quote check rejects real quotes.
-**Next:** the quote check, together with task E, which uses it too; then an `update` prompt that keeps descriptions short.
+changed decisions are corrected, but it finds no more gold items: 14 of the 17 gold items lost in exp02 are lost when the
+model reads the chunk, not in the ledger's code or the checks. The quote check rejects real quotes.
+**Next:** the quote check, then the shared `items` and `examples` prompts, both together with task E; then the `update` prompt.
+The reasons are in [exp02](experiments/exp02_ledger_pilot/NOTE.md).
 
 Waiting on: the evaluator and judge (task A) for any score; the shared chunk planner and token counter (task A), which
 replace the stand-in `pipelines/chunks.py`; retrieval and selection (task C) for the final comparison.
@@ -54,7 +56,6 @@ switches the part off in the prompt and in the code. `meta.json` holds the count
 3. `usage` with that `chunk` → `cache_key`; `.cache/llm/<cache_key>.json` has the full prompt and answer. After a run on
    Colab, copy `.cache/llm/` back together with the run folder.
 
-exp01 and exp02 ran before steps 1 and 3 and `changes` existed.
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
 its own prompt files (`prompts/p2_prefix/{task,items,examples}/`, agreed). Runs have used `v001`, so a change is a
@@ -84,7 +85,7 @@ into the prompt.
   the evidence, else the operation is rejected — in the first smoke run all 4 rejected quotes were real, and 3 were in
   a line close to the cited one (the model cites the "yeah" and quotes the statement).
 - Code logs its own changes too, not only the model's operations — a link that resolves a problem, or an utterance added by
-  the quote check, changed items in exp01 and exp02 without a trace.
+  the quote check, changed items in the first runs of exp01 and exp02 without a trace.
 - One bad operation is rejected alone, and a chunk that fails twice is skipped — one mistake must not cost a meeting.
 - Reference run with the ledger hidden (exp01) — B0 reads the whole meeting, so B0 against the ledger would mix the
   effect of chunking with the effect of the ledger.
@@ -94,5 +95,5 @@ into the prompt.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-24_2216_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
-| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-24_2226_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
+| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
+| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
