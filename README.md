@@ -17,7 +17,7 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 | [C](tasks/C-p2-b0-baseline/README.md) | P2-B0 baseline (T1) | Talaat | not started |
 | [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | not started |
 | [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | not started |
-| [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
+| [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | in progress — test 1 built, pilot run next |
 | [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
 
 P2 team: start with **[concepts/p2-overview.md](concepts/p2-overview.md)**.

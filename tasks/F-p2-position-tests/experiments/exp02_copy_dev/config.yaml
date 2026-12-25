@@ -1,0 +1,30 @@
+# exp02 — test 1 (copy by ID) on the dev meetings of at least 16,000 tokens. The gate: which sizes pass?
+# Run with scripts/probe.py. Full config: there is no inheritance.
+name: copy_by_id
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: dev                           # tuning split; never test
+  data_version: v1
+probe:
+  prompt: prompts/probe_copy/v001.md
+  tokenizer: Qwen/Qwen3.8-27B-FP8      # only its tokenizer.json is used
+  tokenizer_revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81
+  window_tokens: [4000, 8000, 16000]   # a size that does not fit a meeting is skipped
+  positions: [0.1, 0.3, 0.5, 0.7, 0.9]
+  position_tolerance: 0.05
+  lines_per_position: 4
+  min_words: 8
+  min_meeting_tokens: 16000            # so that every size uses the same meetings
+  seed: 0
+  pass_overall: 0.95                   # proposed; agree with Ahmed Walled before exp02
+  pass_position: 0.90
+llm:
+  base_url: http://127.0.0.1:8001/v1   # llama-server started inside the Colab runtime (no tunnel)
+  api_key_env: LLM_API_KEY
+  model: unsloth/Qwen3.8-27B-UD-Q4_K_XL
+  temperature: 0.0
+  max_tokens: 512                      # the answer is one line
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  hardware: Colab L4, llama.cpp v1.1.1 CUDA, Unsloth UD-Q4_K_XL GGUF, ctx 49152   # the notebook checks this
