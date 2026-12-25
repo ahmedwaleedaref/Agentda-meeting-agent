@@ -1,0 +1,36 @@
+# exp00: the sequential writer with its ledger, zero-shot (no worked examples), on the pilot split.
+# Full copy of configs/base/p2_ledger_ami.yaml. Changed: name, ledger.prefix (no examples).
+name: exp00_zero_shot_pilot
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: pilot                           # ES2011b, IS1008b, TS3004b (dev)
+  data_version: v1
+pipeline:
+  name: p2_ledger
+  prompt: prompts/p2_ledger/frame/v001.md
+  speaker_info: false                    # roles are in the speaker list instead: plain lines are ~40% shorter
+  show_time: false
+  ledger:
+    prefix:                              # shared with task E, joined in this order
+      - prompts/p2_prefix/task/v001.md
+      - prompts/p2_prefix/items/v001.md
+    operations:                          # new_item is required; the others need the view
+      new_item: prompts/p2_ledger/operations/new_item/v001.md
+      update: prompts/p2_ledger/operations/update/v001.md
+      mention: prompts/p2_ledger/operations/mention/v001.md
+      cancel: prompts/p2_ledger/operations/cancel/v001.md
+      link: prompts/p2_ledger/operations/link/v001.md
+    speakers: prompts/p2_ledger/speakers/v001.md
+    view: prompts/p2_ledger/view/v001.md # remove it (and all operations but new_item) to hide the ledger
+    check_quotes: true                   # reject an operation whose quote is not in its evidence
+    chunk_tokens: 4000
+llm:
+  base_url: http://127.0.0.1:8001/v1     # llama-server started inside the Colab runtime (no tunnel)
+  api_key_env: LLM_API_KEY               # name of the env var holding the key (local server: any value)
+  model: unsloth/Qwen3.8-27B-UD-Q4_K_XL  # = file Qwen3.8-27B-UD-Q4_K_XL.gguf in unsloth/Qwen3.8-27B-GGUF
+  temperature: 0.0
+  max_tokens: 4096
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}   # thinking off
+  hardware: Colab L4, llama.cpp v1.1.1 CUDA, Unsloth UD-Q4_K_XL GGUF, ctx 49152   # the notebook checks this
