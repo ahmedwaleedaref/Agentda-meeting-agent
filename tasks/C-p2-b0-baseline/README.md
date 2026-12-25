@@ -33,7 +33,7 @@ stage loses most.
 
 ## Status
 **All four steps are built and tested without the model** (`src/agentda/retrieval.py`, `src/agentda/pipelines/p2_b0.py`).
-Next: exp01 (no LLM), then exp02 on Colab.
+exp01: with perfect descriptions, BM25 puts only 21.9% of the evidence in a menu of 10. Next: exp02 on Colab.
 ```bash
 uv run python scripts/retrieval_recall.py --config tasks/C-p2-b0-baseline/experiments/exp01_bm25_gold_queries/config.yaml
 ```
@@ -64,5 +64,5 @@ and the same code becomes B0's retrieval step. Add a BM25 package with `uv add <
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp01](experiments/exp01_bm25_gold_queries/NOTE.md) | With the gold descriptions as queries, how much gold evidence does BM25 find (dev)? | — | — | planned |
+| [exp01](experiments/exp01_bm25_gold_queries/NOTE.md) | With the gold descriptions as queries, how much gold evidence does BM25 find (dev)? | `2026-12-25_2039_exp01_bm25_gold_queries_bm25` · — | 21.9% of the evidence lines in a menu of 10 (best possible 88.0%) | done |
 | [exp02](experiments/exp02_b0_pilot/NOTE.md) | Does P2-B0 work end to end (pilot)? | — | — | planned |
