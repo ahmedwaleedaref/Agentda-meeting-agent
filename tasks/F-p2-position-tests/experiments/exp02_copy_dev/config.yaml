@@ -18,7 +18,7 @@ probe:
   min_words: 8
   min_meeting_tokens: 16000            # so that every size uses the same meetings
   seed: 0
-  pass_overall: 0.95                   # proposed; agree with Ahmed Walled before exp02
+  pass_overall: 0.95                   # pass rule, set before the run
   pass_position: 0.90
 llm:
   base_url: http://127.0.0.1:8001/v1   # llama-server started inside the Colab runtime (no tunnel)

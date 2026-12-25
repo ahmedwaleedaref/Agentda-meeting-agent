@@ -33,7 +33,7 @@ over 4K tokens, 17 over 8K and 7 over 16K (with role + time, more reach 16K). Us
 **Done when:** one plot per test, 20 failures read for tests 2 and 3, and one paragraph recommending a core size.
 
 ## Status
-**Test 1 (copy by ID): code and unit tests done, no run yet.** Next: exp01 on the pilot, then exp02 on dev.
+**Test 1 (copy by ID): the pilot run (exp01) works.** Next: exp02 on dev.
 ```bash
 uv run python scripts/probe.py --config tasks/F-p2-position-tests/experiments/exp01_copy_pilot/config.yaml --dry-run
 ```
@@ -42,9 +42,6 @@ uv run python scripts/probe.py --config tasks/F-p2-position-tests/experiments/ex
 
 Test 1 asks one line per call, at 5 positions of a 4K, 8K and 16K window. Every answer gets a label: correct ·
 wrong line · changed text · invented · no answer.
-
-**To agree before exp02:** the pass rule. Proposed: a size passes with at least 95% exact copies overall and at least 90% at
-every position.
 
 **Open question (agree with Ahmed Walled before the first numbers):** PROTOCOL says a number counts only if
 `predict.py` and `score.py` produced it, but these probes are not item extraction. They need their own script
@@ -60,6 +57,8 @@ Keep everything else fixed.
   the start or end and lowest in the middle (GPT-3.5, 20 documents: 75.8% at the start, 53.8% in the middle,
   below the 56.1% it scored with no documents); a larger window bought capacity, not better use of it.
 - Rendering: plain — tasks D and E use plain lines, and the core size we recommend is for them.
+- Test 1, pass rule: at least 95% exact copies overall and 90% at every position — set by Talaat before exp02, so the result
+  cannot influence it; about 1 mistake in 20 is allowed, but no weak position. Not yet confirmed by Ahmed Walled.
 - Test 1, one line per call — several lines in one call would mix in the order of the output, which is test 3's question.
 - Test 1, the same meetings for every size — otherwise a difference between sizes could be a difference between meetings.
 - Test 1, targets have 8 words or more, no markers, and are not repeated in the window — a model that reads the wrong
@@ -69,5 +68,5 @@ Keep everything else fixed.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp01](experiments/exp01_copy_pilot/NOTE.md) | Does the copy-by-ID probe work on real meetings (pilot)? | — | — | planned |
+| [exp01](experiments/exp01_copy_pilot/NOTE.md) | Does the copy-by-ID probe work on real meetings (pilot)? | `2026-12-25_1309_exp01_copy_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | Yes: 34 of 35 lines copied exactly, all labels right | done |
 | [exp02](experiments/exp02_copy_dev/NOTE.md) | Test 1: at which window sizes can the model copy a line by its ID (dev)? | — | — | planned |
