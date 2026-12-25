@@ -43,7 +43,7 @@ tasks/          <ID>-<slug>/README.md + experiments/expNN_<slug>/{config.yaml, N
 concepts/       ami-data-model.md, matching-and-metrics.md, p2-overview.md
 results/        results.csv — one row per scoring (in git)
 src/agentda/    schema/, loaders/ami.py, llm/client.py, pipelines/, eval/, runs.py
-scripts/        prepare_ami.py, predict.py, score.py
+scripts/        prepare_ami.py, predict.py, score.py, retrieval_recall.py (task C: BM25 recall, no LLM)
 notebooks/      colab_predict.ipynb — predict.py on Colab, llama-server or vLLM inside the runtime (no tunnel), runs on Drive
 tests/          pytest, no network; fixtures/toy/TOY01a is a hand-made AMI-format meeting
 data/AMI/<meeting_id>/{dialogueActs,abstractive,extractive,summlink}.json   (local, not in git)

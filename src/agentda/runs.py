@@ -50,6 +50,8 @@ class PipelineConfig(BaseModel):
     prompt: str  # prompts/standard/v001.md
     speaker_info: bool = False  # transcript shows speaker name (if any) and role: "[B, Project Manager]"
     show_time: bool = False  # transcript shows each utterance's start time: "[02:13]"
+    select_prompt: str | None = None  # "p2_b0" only: prompt that picks the evidence of one item
+    menu_size: int = 10  # "p2_b0" only: lines the search gives to the selection prompt
 
 
 class RunConfig(BaseModel):
@@ -119,6 +121,17 @@ def now_iso(now: datetime | None = None) -> str:
 def file_hash(path: str | Path) -> str:
     """SHA-256 of a file's bytes (used for prompt files)."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def prompt_hashes(pipeline: PipelineConfig) -> dict[str, str]:
+    """Hash of every prompt file the pipeline uses, by path."""
+    paths = [pipeline.prompt]
+    if pipeline.select_prompt is not None:
+        paths.append(pipeline.select_prompt)
+    hashes: dict[str, str] = {}
+    for path in paths:
+        hashes[path] = file_hash(path)
+    return hashes
 
 
 def prompt_version(prompt_path: str | Path) -> str:
@@ -215,6 +228,7 @@ def start_meta(
         "prompt_path": cfg.pipeline.prompt,
         "prompt_version": prompt_version(cfg.pipeline.prompt),
         "prompt_hash": file_hash(cfg.pipeline.prompt),
+        "prompt_hashes": prompt_hashes(cfg.pipeline),
         "dataset": cfg.dataset.name,
         "split": cfg.dataset.split,
         "data_version": cfg.dataset.data_version,

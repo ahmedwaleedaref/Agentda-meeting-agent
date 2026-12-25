@@ -8,11 +8,11 @@ Read [concepts/p2-overview.md](../../concepts/p2-overview.md) first.
 Every later P2 task reports its gain against this number.
 
 **Build** (a new pipeline, e.g. `p2_b0`):
-- [ ] **Writer:** one JSON call on the whole transcript (every AMI meeting fits in 48K when rendered plain),
+- [x] **Writer:** one JSON call on the whole transcript (every AMI meeting fits in 48K when rendered plain),
       returning items with type and description. No ledger, no operations, no evidence.
-- [ ] **Retrieval:** top-10 utterances per item by its description, BM25 first (dense optional). No LLM.
-- [ ] **Selection:** one LLM call per item picks its evidence IDs, only from that item's menu.
-- [ ] **Output:** unsupported items kept and flagged; short IDs mapped back to AMI IDs
+- [x] **Retrieval:** top-10 utterances per item by its description, BM25 first (dense optional). No LLM.
+- [x] **Selection:** one LLM call per item picks its evidence IDs, only from that item's menu.
+- [x] **Output:** unsupported items kept and flagged; short IDs mapped back to AMI IDs
       (`common.map_ids_back`); the result validated as a `MeetingAnn`, so `score.py` can score it.
 
 **Measure** (dev split):
@@ -32,7 +32,12 @@ field · evidence not in the menu · evidence in the menu but not picked · dupl
 stage loses most.
 
 ## Status
-Not started. Available now: rendering, short-ID mapping, the cached LLM client, `predict.py`, the dev and
+**All four steps are built and tested without the model** (`src/agentda/retrieval.py`, `src/agentda/pipelines/p2_b0.py`).
+Next: exp01 (no LLM), then exp02 on Colab.
+```bash
+uv run python scripts/retrieval_recall.py --config tasks/C-p2-b0-baseline/experiments/exp01_bm25_gold_queries/config.yaml
+```
+Available now: rendering, short-ID mapping, the cached LLM client, `predict.py`, the dev and
 pilot splits. Waiting on T0: the evaluator and judge (needed for any item or evidence score).
 
 **First step, needs no LLM and no judge:** BM25 retrieval with the **gold** descriptions as queries. For every
@@ -45,8 +50,19 @@ and the same code becomes B0's retrieval step. Add a BM25 package with `uv add <
 ## Decisions
 - Simplest version first — Building Effective Agents: start as simple as possible and add complexity only when
   a measurement shows it helps.
-- Rendering: _to decide_ (see the overview: role + time make TS3006d too long for one 48K call).
+- BM25 package: `bm25s` — maintained (release of November 2026) and needs only numpy; `rank-bm25` was last released in 2022.
+- Lines that share no word with the description stay out of the menu — they all score 0, so their order would mean nothing.
+- `L_C_D_` is searched as `lcd` — AMI spells abbreviations with underscores, the descriptions do not.
+- Rendering: role, no time — 33 of the 41 gold action items on dev name a role; the longest dev meeting is then 35.4K tokens
+  and fits in 48K, with the time it is 47.8K and does not. Tasks D and E use plain lines plus a speaker list: agree on one
+  rendering before the final comparison.
+- Writer prompt = task B's v001 without the evidence and time parts — then B0 and the standard pipeline differ in how they find
+  evidence, not in how the items are defined.
+- The menu is shown in meeting order — the model should judge the lines, not trust the first one.
+- Why an item has no evidence is kept in `pred_info` (`items[].status`), not in the prediction — the shared schema stays as is.
 
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
+| [exp01](experiments/exp01_bm25_gold_queries/NOTE.md) | With the gold descriptions as queries, how much gold evidence does BM25 find (dev)? | — | — | planned |
+| [exp02](experiments/exp02_b0_pilot/NOTE.md) | Does P2-B0 work end to end (pilot)? | — | — | planned |

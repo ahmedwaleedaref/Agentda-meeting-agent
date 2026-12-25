@@ -19,17 +19,17 @@ from pathlib import Path
 from typing import Any
 
 from agentda.loaders.ami import load_meeting, load_split
-from agentda.pipelines import standard
+from agentda.pipelines import p2_b0, standard
 from agentda.runs import (
     RunConfig,
     check_clean_tree,
     config_name,
     create_run_dir,
-    file_hash,
     finish_meta,
     git_info,
     load_run_config,
     make_pred_run_id,
+    prompt_hashes,
     read_json,
     start_meta,
     write_json,
@@ -67,8 +67,10 @@ def resume_run(run_dir: Path, git: dict[str, Any]) -> RunConfig:
         raise RuntimeError(
             f"cannot resume {run_dir}: it started at commit {meta['git_commit']}, current commit is {git['commit']}"
         )
-    if meta["prompt_hash"] != file_hash(cfg.pipeline.prompt):
-        raise RuntimeError(f"cannot resume {run_dir}: prompt file {cfg.pipeline.prompt} changed since the run started")
+    started_with = meta.get("prompt_hashes", {cfg.pipeline.prompt: meta["prompt_hash"]})  # older runs: one prompt
+    for path, current_hash in prompt_hashes(cfg.pipeline).items():
+        if started_with.get(path) != current_hash:
+            raise RuntimeError(f"cannot resume {run_dir}: prompt file {path} changed since the run started")
     print(f"resuming run: {run_dir}")
     return cfg
 
@@ -78,6 +80,8 @@ def run_pipeline(meeting_folder: Path, cfg: RunConfig) -> tuple[Any, dict[str, A
     meeting = load_meeting(meeting_folder)
     if cfg.pipeline.name == "standard":
         return standard.run(meeting, cfg)
+    elif cfg.pipeline.name == "p2_b0":
+        return p2_b0.run(meeting, cfg)
     raise ValueError(f"unknown pipeline: {cfg.pipeline.name!r}")
 
 

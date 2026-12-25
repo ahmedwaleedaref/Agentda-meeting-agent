@@ -1,0 +1,23 @@
+# exp02 — P2-B0 on the 3 pilot meetings. Full config: a copy of configs/base/standard_ami.yaml, edited (see NOTE.md).
+name: p2_b0_ami
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: pilot                         # ES2011b, IS1008b, TS3004b (dev)
+  data_version: v1                     # label of the data copy in data/AMI (recorded in each run)
+pipeline:
+  name: p2_b0
+  prompt: prompts/p2_b0_writer/v001.md
+  select_prompt: prompts/p2_b0_select/v001.md
+  menu_size: 10                        # BM25 lines per item given to the selection prompt
+  speaker_info: true                   # "[B, Project Manager]"; false: "[B]"
+  show_time: false                     # with the time, TS3006d (dev) does not fit in 48k
+llm:
+  base_url: http://127.0.0.1:8001/v1   # llama-server started inside the Colab runtime (no tunnel)
+  api_key_env: LLM_API_KEY             # name of the env var holding the key (local server: any value)
+  model: unsloth/Qwen3.8-27B-UD-Q4_K_XL   # = file Qwen3.8-27B-UD-Q4_K_XL.gguf in unsloth/Qwen3.8-27B-GGUF
+  temperature: 0.0
+  max_tokens: 4096
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}   # thinking off (documented on the Qwen model card)
+  hardware: Colab L4, llama.cpp v1.1.1 CUDA, Unsloth UD-Q4_K_XL GGUF, ctx 49152   # the notebook checks this

@@ -1,0 +1,9 @@
+# Recall of BM25 with the gold descriptions as queries. Run with scripts/retrieval_recall.py; no LLM.
+name: bm25_gold_queries
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: dev
+  data_version: v1
+top_k: [5, 10, 20]                     # menu sizes to measure; B0 starts with 10
