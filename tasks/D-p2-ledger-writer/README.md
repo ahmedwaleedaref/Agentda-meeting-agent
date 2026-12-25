@@ -1,6 +1,19 @@
 # D — Sequential writer with a ledger (T2)
 Owner: Abo Dief
 
+> [!IMPORTANT]
+> **Ahmed Walled: task D is waiting for task A.** Four pilot experiments are done, but none of them has a score.
+> 1. **Evaluator and judge.** The five functions in `src/agentda/eval/eval_meet_ann.py` and `is_match` in
+>    `src/agentda/eval/judge.py` are still empty. Without them we read every result by hand, which is not possible for the 20
+>    dev meetings.
+> 2. **Chunk planner and token counter.** We cut meetings with a stand-in (`src/agentda/pipelines/chunks.py`). If yours cuts in
+>    other places, our runs have to be repeated. **Question for you:** may we run dev with the stand-in, or should we wait?
+>
+> **Please also look at** our small changes to shared code: `llm/client.py` (each call reports its `cache_key`), `runs.py` and
+> `scripts/predict.py` (the new pipeline, and a hash for every prompt file).
+>
+> The story behind this is in [Status](#status).
+
 Read [concepts/p2-overview.md](../../concepts/p2-overview.md) first.
 
 ## Goal
@@ -35,18 +48,56 @@ never answered · operation rejected by the gates.
 cost.
 
 ## Status
-Writer built and tested without an LLM (`tests/test_ledger.py`, `tests/test_p2_ledger.py`). exp01 (ledger hidden) and
-exp02 (ledger visible) ran on `pilot` and were read by hand, not scored. With the ledger, no topic is recorded twice and
-changed decisions are corrected, but it finds no more gold items: 14 of the 17 gold items lost in exp02 are lost when the
-model reads the chunk, not in the ledger's code or the checks. The quote check rejected real quotes; `tolerant_quotes` fixes
-that (exp03), without finding more gold items. `items` v002 (exp04) did not bring back the gold items it aimed at, and topics
-were repeated again, so `v001` stays.
-**Next:** the exp03 setup on dev as the baseline, once the evaluator exists; then compare prompts there (`examples`, `update`).
-The reasons are in [exp02](experiments/exp02_ledger_pilot/NOTE.md).
+**In short:** the ledger works. It stops the model from recording the same topic twice, and it corrects decisions that change
+later in the meeting. It does not help the model find more of the items that the human annotators wrote down. The next step is a
+run on the 20 dev meetings, and that needs the evaluator from task A.
 
-Waiting on: the evaluator and judge (task A) for any score; the shared chunk planner and token counter (task A), which
-replace the stand-in `pipelines/chunks.py`; retrieval and selection (task C) for the final comparison.
+### Why we do this
+A meeting is too long to read well in one go, so we cut it into chunks and the model reads them one after another. But a model
+that reads only one chunk does not know what was said before. It may record the same decision twice, or miss that a decision was
+changed. The **ledger** is its memory: a list of the items found so far, shown to the model with every new chunk. We want to know
+whether this memory is worth it.
 
+### What we tried
+All four experiments use the same three pilot meetings and the same model. Each changes one thing. The annotators' own list for
+these meetings, the **gold items**, has 28 entries.
+
+| | We asked | We found |
+|---|---|---|
+| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | What happens without the ledger? | The model repeats itself, and keeps old decisions next to the new ones: the remote is "for people over forty" *and* "for people under forty". |
+| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | What changes when the model sees the ledger? | No more repeats, and the changed decision is corrected. But it finds just as many gold items as before. |
+| [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Our quote check threw away real items. Does a more tolerant check fix that? | Yes, all three came back. But the model then left out two others, so the total hardly changed. |
+| [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Many gold items were recorded as the wrong type. Does a clearer definition in the prompt help? | No. One of the five items we aimed at came back, and the model started to repeat itself again. |
+
+The same in numbers. They were **counted by hand by one reader (Claude); they are not scores**:
+
+| | exp01 | exp02 | exp03 | exp04 |
+|---|---|---|---|---|
+| Items the model wrote | 67 | 54 | 55 | 59 |
+| Topics recorded again by a later chunk | 9 | 0 | 0 | 3 |
+| Gold items found (partly found), of 28 | 11 (6) | 11 (7) | 11 (7) | 12 (8) |
+| Written items that are valid | 59 | 49 | 50 | 51 |
+
+### What we conclude
+1. **Keep the ledger.** It removes repeats and contradictions for 14% more prompt tokens and no extra time.
+2. **The ledger is not where gold items get lost.** We followed all 17 gold items that exp02 missed or found only partly. In 14
+   of them the mistake happens while the model reads the chunk: it writes nothing, picks another type, or words it wrongly. The
+   full list is in the [exp02 note](experiments/exp02_ledger_pilot/NOTE.md#where-the-gold-items-were-lost).
+3. **Our best setup is exp03:** the ledger, the tolerant quote check, and `v001` of every prompt.
+4. **We stop changing prompts on the pilot.** Three meetings are too few: one gold item more or less can be chance, and we would
+   only fit the prompt to these meetings.
+
+### What we are waiting for
+| We need | From | What it holds up |
+|---|---|---|
+| Evaluator and judge | Task A, Ahmed Walled | Every score, and any run on dev |
+| Chunk planner and token counter | Task A, Ahmed Walled | Final dev runs that can be compared with tasks C and E |
+| Retrieval and selection | Task C, Talaat | The final comparison with the baseline |
+
+**What we do next:** run the exp03 setup on the 20 dev meetings as our baseline and score it. Only then try new prompts, first
+worked examples (`examples`) and then shorter updates (`update`).
+
+### How to use the code
 Code: `src/agentda/ledger/` (operations, ledger and checks, view, settings), `src/agentda/pipelines/p2_ledger.py`.
 Switches: `pipeline.ledger` in the config. Every optional prompt part is a versioned file named there; leaving it out
 switches the part off in the prompt and in the code. `meta.json` holds the counts of applied and rejected operations.
@@ -57,7 +108,6 @@ switches the part off in the prompt and in the code. `meta.json` holds the count
    and after, and the chunk.
 3. `usage` with that `chunk` → `cache_key`; `.cache/llm/<cache_key>.json` has the full prompt and answer. After a run on
    Colab, copy `.cache/llm/` back together with the run folder.
-
 
 **Shared with Yasser (task E):** T3 uses the same static prefix without the ledger view. Keep the prefix in
 its own prompt files (`prompts/p2_prefix/{task,items,examples}/`, agreed). Runs have used `v001`, so a change is a
