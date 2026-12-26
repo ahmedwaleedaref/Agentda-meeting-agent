@@ -2,7 +2,7 @@
 Owner: Abo Dief
 
 > [!IMPORTANT]
-> **Ahmed Walled: task D is waiting for task A.** Four pilot experiments are done, but none of them has a score.
+> **Ahmed Walled: task D is waiting for task A.** Five pilot experiments are done, but none of them has a score.
 > 1. **Evaluator and judge.** The five functions in `src/agentda/eval/eval_meet_ann.py` and `is_match` in
 >    `src/agentda/eval/judge.py` are still empty. Without them we read every result by hand, which is not possible for the 20
 >    dev meetings.
@@ -59,24 +59,26 @@ changed. The **ledger** is its memory: a list of the items found so far, shown t
 whether this memory is worth it.
 
 ### What we tried
-All four experiments use the same three pilot meetings and the same model. Each changes one thing. The annotators' own list for
-these meetings, the **gold items**, has 28 entries.
+All five experiments use the same three pilot meetings and the same model. Each changes one thing. The annotators' own list for
+these meetings, the **gold items**, has 28 entries. The main line is exp00 → exp02 → exp03 → exp04; exp01 is a side test without
+the ledger.
 
 | | We asked | We found |
 |---|---|---|
+| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | How far does the ledger get with instructions only, without worked examples (zero-shot)? | About as far as with them. The examples change how problems are worded, not clearly what is found. |
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | What happens without the ledger? | The model repeats itself, and keeps old decisions next to the new ones: the remote is "for people over forty" *and* "for people under forty". |
-| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | What changes when the model sees the ledger? | No more repeats, and the changed decision is corrected. But it finds just as many gold items as before. |
+| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | With worked examples: what changes when the model sees the ledger? | No more repeats, and the changed decision is corrected. But it finds just as many gold items as before. |
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Our quote check threw away real items. Does a more tolerant check fix that? | Yes, all three came back. But the model then left out two others, so the total hardly changed. |
 | [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Many gold items were recorded as the wrong type. Does a clearer definition in the prompt help? | No. One of the five items we aimed at came back, and the model started to repeat itself again. |
 
 The same in numbers. They were **counted by hand by one reader (Claude); they are not scores**:
 
-| | exp01 | exp02 | exp03 | exp04 |
-|---|---|---|---|---|
-| Items the model wrote | 67 | 54 | 55 | 59 |
-| Topics recorded again by a later chunk | 9 | 0 | 0 | 3 |
-| Gold items found (partly found), of 28 | 11 (6) | 11 (7) | 11 (7) | 12 (8) |
-| Written items that are valid | 59 | 49 | 50 | 51 |
+| | exp00 | exp01 | exp02 | exp03 | exp04 |
+|---|---|---|---|---|---|
+| Items the model wrote | 54 | 67 | 54 | 55 | 59 |
+| Topics recorded again by a later chunk | 1 | 9 | 0 | 0 | 3 |
+| Gold items found (partly found), of 28 | 12 (4) | 11 (6) | 11 (7) | 11 (7) | 12 (8) |
+| Written items that are valid | 48 | 59 | 49 | 50 | 51 |
 
 ### What we conclude
 1. **Keep the ledger.** It removes repeats and contradictions for 14% more prompt tokens and no extra time.
@@ -84,18 +86,19 @@ The same in numbers. They were **counted by hand by one reader (Claude); they ar
    of them the mistake happens while the model reads the chunk: it writes nothing, picks another type, or words it wrongly. The
    full list is in the [exp02 note](experiments/exp02_ledger_pilot/NOTE.md#where-the-gold-items-were-lost).
 3. **Our best setup is exp03:** the ledger, the tolerant quote check, and `v001` of every prompt.
-4. **We stop changing prompts on the pilot.** Three meetings are too few: one gold item more or less can be chance, and we would
-   only fit the prompt to these meetings.
+4. **We cannot show yet that the worked examples help.** Zero-shot (exp00) finds as much. We keep them until dev decides.
+5. **We stop changing prompts on the pilot.** Three meetings are too few: all five experiments find 11 or 12 gold items, so the
+   differences can be chance, and we would only fit the prompt to these meetings.
 
 ### What we are waiting for
 | We need | From | What it holds up |
 |---|---|---|
 | Evaluator and judge | Task A, Ahmed Walled | Every score, and any run on dev |
 | Chunk planner and token counter | Task A, Ahmed Walled | Final dev runs that can be compared with tasks C and E |
-| Retrieval and selection | Task C, Talaat | The final comparison with the baseline |
+| Retrieval and selection (built on branch `C/p2-b0`, not merged yet) | Task C, Talaat | The final comparison with the baseline |
 
-**What we do next:** run the exp03 setup on the 20 dev meetings as our baseline and score it. Only then try new prompts, first
-worked examples (`examples`) and then shorter updates (`update`).
+**What we do next:** run the exp03 setup on the 20 dev meetings as our baseline and score it, with and without the worked
+examples. Only then try new prompts, such as shorter updates (`update`).
 
 ### How to use the code
 Code: `src/agentda/ledger/` (operations, ledger and checks, view, settings), `src/agentda/pipelines/p2_ledger.py`.
@@ -150,7 +153,7 @@ into the prompt.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: the ledger writer without worked examples (pilot) | — | — | planned |
+| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: the ledger writer without worked examples (pilot) | `2026-12-25_2230_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | About as good as with them: 54 items, 1 repeated topic; 12 of 28 gold items found, 4 in part (read by hand) | run done, not scored |
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
 | [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items, gold items found unchanged (read by hand) | run done, not scored |
