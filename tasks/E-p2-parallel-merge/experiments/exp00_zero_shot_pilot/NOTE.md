@@ -65,7 +65,8 @@ Everything below was read by hand against the transcript, by one reader (Claude)
 
 | Missed | Count | Gold items |
 |---|---|---|
-| Never written (W1) | 8 | IS1008b: three concept presentations, read from the slide (u588, u589, u591) · TS3004b: trendwatching (u1223) · TS3004b: wrong target group; television only; recognising all brands, each written only as a decision (D21, D1, D18) · ES2011b: trouble with the laptops, which our definition excludes |
+| Never written (W1) | 6 | IS1008b: three concept presentations, read from the slide (u588, u589, u591) · TS3004b: trendwatching (u1223) · TS3004b: wrong target group; recognising all brands, each written only as a decision (D21, D18) |
+| Excluded by our definition | 2 | ES2011b: trouble with the laptops · TS3004b: television only, which the group accepts at once (u89–u94): a decision, and written as one (D1) |
 | Written but wrong | 2 | ES2011b: no stand, and the reason (u311–u319). D10 says "deferred", but the group drops it |
 | Rejected by the quote check | 1 | ES2011b: unclear requirements (u599), a real item; the model left a stutter out of its quote |
 
@@ -118,10 +119,10 @@ The verdicts are the same for 26 of the 28 gold items, and the same 11 are misse
 ## Conclusion
 Without the examples the writer does as well as with them: the same number of gold items, and the same 11 missed as in exp01.
 Task D's ledger misses these 11 too. So the examples, the ledger and the merge do not decide what is found. The quote check
-rejects one of the 11 and our definition excludes one; the other 9 are lost when the model reads the chunk.
+rejects one of the 11 and our definition excludes two; the other 8 are lost when the model reads the chunk.
 
-Problems are the weakest type: none of the 7 is found in full. In three cases the model writes the decision, but not the
-problem behind it.
+Problems are the weakest type: none of the 7 is found in full. In two cases the model writes the decision, but not the
+problem behind it: wrong target group and recognising all brands.
 
 The ledger repeats fewer topics. The merge had no duplicate to join in this run, and its one merge was wrong.
 

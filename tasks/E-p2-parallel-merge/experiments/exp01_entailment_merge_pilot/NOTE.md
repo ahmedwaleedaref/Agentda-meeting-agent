@@ -26,7 +26,8 @@ The failures are sorted with the design's categories (§13.6), as in [exp00](../
 
 | Missed | Count | Gold items |
 |---|---|---|
-| Never written (W1) | 8 | IS1008b: three concept presentations, read from the slide (u588, u589, u591) · TS3004b: trendwatching (u1223) · TS3004b: wrong target group; television only; recognising all brands, each written only as a decision (D23, D1, D19) · ES2011b: trouble with the laptops, which our definition excludes |
+| Never written (W1) | 6 | IS1008b: three concept presentations, read from the slide (u588, u589, u591) · TS3004b: trendwatching (u1223) · TS3004b: wrong target group; recognising all brands, each written only as a decision (D23, D19) |
+| Excluded by our definition | 2 | ES2011b: trouble with the laptops · TS3004b: television only, which the group accepts at once (u89–u94): a decision, and written as one (D1) |
 | Written but wrong | 2 | ES2011b: no stand, and the reason (u311–u319). D9 says "deferred", but the group drops it |
 | Rejected by the quote check | 1 | ES2011b: unclear requirements (u599) |
 
@@ -77,4 +78,4 @@ joined 2 pairs that should stay apart, so on the pilot it did more harm than goo
 dev check did not show this: gold descriptions are short, make one statement each and are rarely negated.
 
 Next: [exp00](../exp00_zero_shot_pilot/NOTE.md), the same setup without the worked examples. For the quote check, task D's
-`tolerant_quotes` accepts both rejected quotes; it is a switch for a later experiment.
+`tolerant_quotes` accepts both rejected quotes; [exp02](../exp02_tolerant_quotes_pilot/NOTE.md) tests it on the zero-shot setup.
