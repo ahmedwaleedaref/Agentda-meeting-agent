@@ -28,6 +28,16 @@ than forty.
 
 These are counts from reading, not scores.
 
+### Recall, precision and F1 per meeting
+Counted by hand by one reader (Claude), not a score. The terms are explained in the [task README](../../README.md#results).
+
+| | Item recall | Item precision | Item F1 | Evidence recall | Evidence precision | Evidence F1 |
+|---|---|---|---|---|---|---|
+| ES2011b | 6/12 (50%) | 6/20 (30%) | 38% | 5/10 (50%) | 5/12 (42%) | 45% |
+| IS1008b | 1/8 (13%) | 1/17 (6%) | 8% | 2/2 (100%) | 2/3 (67%) | 80% |
+| TS3004b | 4/8 (50%) | 4/30 (13%) | 21% | 3/16 (19%) | 3/9 (33%) | 24% |
+| **All three** | 11/28 (39%) | 11/67 (16%) | 23% | 10/28 (36%) | 10/24 (42%) | 38% |
+
 ## Conclusion
 Without the ledger the writer finds most of what matters, but repeats topics in long meetings and keeps decisions that the
 group later changed. TS3004b, the longest meeting, has 7 of the 9 pairs. exp02 shows what the ledger does about it.

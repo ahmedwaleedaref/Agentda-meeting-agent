@@ -35,6 +35,16 @@ simple interface, hard material, …" gains "slim" and "unbreakable" and loses "
 
 The remaining rejection is again a link from an action item to a problem, which the rules do not allow.
 
+### Recall, precision and F1 per meeting
+Counted by hand by one reader (Claude), not a score. The terms are explained in the [task README](../../README.md#results).
+
+| | Item recall | Item precision | Item F1 | Evidence recall | Evidence precision | Evidence F1 |
+|---|---|---|---|---|---|---|
+| ES2011b | 7/12 (58%) | 7/19 (37%) | 45% | 8/12 (67%) | 8/15 (53%) | 59% |
+| IS1008b | 1/8 (13%) | 1/17 (6%) | 8% | 2/2 (100%) | 2/2 (100%) | 100% |
+| TS3004b | 3/8 (38%) | 3/19 (16%) | 22% | 5/16 (31%) | 5/17 (29%) | 30% |
+| **All three** | 11/28 (39%) | 11/55 (20%) | 27% | 15/30 (50%) | 15/34 (44%) | 47% |
+
 ## Conclusion
 The tolerant check does its job: every real quote is accepted. Keep it on in the next experiments.
 

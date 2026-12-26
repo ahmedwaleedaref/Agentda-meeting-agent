@@ -53,6 +53,16 @@ Read against the transcript by one reader (Claude), as in exp02. This is not a s
 **Not valid:** ES2011b D9 (as in exp02), D10 (the wrong part beeps); IS1008b A1 (repeats D4), A4 (wrong owner), P4 (an idea of one
 person that nobody takes up); TS3004b P1 (repeats P2), D7 (an idea left open), D10 ("why not?").
 
+### Recall, precision and F1 per meeting
+Counted by hand by one reader (Claude), not a score. The terms are explained in the [task README](../../README.md#results).
+
+| | Item recall | Item precision | Item F1 | Evidence recall | Evidence precision | Evidence F1 |
+|---|---|---|---|---|---|---|
+| ES2011b | 7/12 (58%) | 7/19 (37%) | 45% | 7/12 (58%) | 7/15 (47%) | 52% |
+| IS1008b | 1/8 (13%) | 1/18 (6%) | 8% | 2/2 (100%) | 2/2 (100%) | 100% |
+| TS3004b | 4/8 (50%) | 4/22 (18%) | 27% | 5/18 (28%) | 5/10 (50%) | 36% |
+| **All three** | 12/28 (43%) | 12/59 (20%) | 28% | 14/32 (44%) | 14/27 (52%) | 47% |
+
 ## Conclusion
 `items` v002 does not do what it was written for, so the next experiments stay on v001. The rule "record both" worked where the
 group discusses a question and then settles it (scroll wheel). For the other 4 items it did not: in 3 of them the model wrote

@@ -49,8 +49,9 @@ cost.
 
 ## Status
 **In short:** the ledger works. It stops the model from recording the same topic twice, and it corrects decisions that change
-later in the meeting. It does not help the model find more of the items that the human annotators wrote down. The next step is a
-run on the 20 dev meetings, and that needs the evaluator from task A.
+later in the meeting. It does not help the model find more of the items that the human annotators wrote down: in all five
+experiments we find 11 or 12 of 28 (**item recall 39–43%**, F1 23–29%, evidence recall 33–50%, all counted by hand). The next step
+is a run on the 20 dev meetings, and that needs the evaluator from task A.
 
 ### Why we do this
 A meeting is too long to read well in one go, so we cut it into chunks and the model reads them one after another. But a model
@@ -58,7 +59,7 @@ that reads only one chunk does not know what was said before. It may record the 
 changed. The **ledger** is its memory: a list of the items found so far, shown to the model with every new chunk. We want to know
 whether this memory is worth it.
 
-### What we tried
+### The five experiments in brief
 All five experiments use the same three pilot meetings and the same model. Each changes one thing. The annotators' own list for
 these meetings, the **gold items**, has 28 entries. The main line is exp00 → exp02 → exp03 → exp04; exp01 is a side test without
 the ledger.
@@ -71,14 +72,62 @@ the ledger.
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Our quote check threw away real items. Does a more tolerant check fix that? | Yes, all three came back. But the model then left out two others, so the total hardly changed. |
 | [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Many gold items were recorded as the wrong type. Does a clearer definition in the prompt help? | No. One of the five items we aimed at came back, and the model started to repeat itself again. |
 
-The same in numbers. They were **counted by hand by one reader (Claude); they are not scores**:
+### Results
+These numbers were **counted by hand by one reader (Claude). They are not scores**; the evaluator will replace them.
+- **Recall:** how much of the annotators' list we found. This is the number we care about most.
+- **Precision:** how much of what we wrote is on that list. It is low partly because that list is short: most of our
+  other items are valid too, but not on it (last row).
+- **F1:** recall and precision in one number.
+- **Evidence** numbers compare the cited transcript lines, only for the gold items we found.
+- An item counts as found only if the type is right too. Items found in part do not count.
 
-| | exp00 | exp01 | exp02 | exp03 | exp04 |
+**All three meetings together**
+
+|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
 |---|---|---|---|---|---|
-| Items the model wrote | 54 | 67 | 54 | 55 | 59 |
+| **Item recall** | **12/28 (43%)** | **11/28 (39%)** | **11/28 (39%)** | **11/28 (39%)** | **12/28 (43%)** |
+| … decisions | 9/14 | 9/14 | 8/14 | 8/14 | 8/14 |
+| … problems | 1/7 | 0/7 | 1/7 | 1/7 | 1/7 |
+| … action items | 2/7 | 2/7 | 2/7 | 2/7 | 3/7 |
+| Item precision | 12/54 (22%) | 11/67 (16%) | 11/54 (20%) | 11/55 (20%) | 12/59 (20%) |
+| **Item F1** | **29%** | **23%** | **27%** | **27%** | **28%** |
+| **Evidence recall** | **13/39 (33%)** | **10/28 (36%)** | **15/30 (50%)** | **15/30 (50%)** | **14/32 (44%)** |
+| Evidence precision | 13/38 (34%) | 10/24 (42%) | 15/34 (44%) | 15/34 (44%) | 14/27 (52%) |
+| **Evidence F1** | **34%** | **38%** | **47%** | **47%** | **47%** |
+| Gold items found only in part | 4 | 6 | 7 | 7 | 8 |
 | Topics recorded again by a later chunk | 1 | 9 | 0 | 0 | 3 |
-| Gold items found (partly found), of 28 | 12 (4) | 11 (6) | 11 (7) | 11 (7) | 12 (8) |
-| Written items that are valid | 48 | 59 | 49 | 50 | 51 |
+| Written items that are valid | 48 of 54 | 59 of 67 | 49 of 54 | 50 of 55 | 51 of 59 |
+
+**Item recall per meeting**
+
+|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
+|---|---|---|---|---|---|
+| ES2011b | 7/12 (58%) | 6/12 (50%) | 7/12 (58%) | 7/12 (58%) | 7/12 (58%) |
+| IS1008b | 2/8 (25%) | 1/8 (13%) | 1/8 (13%) | 1/8 (13%) | 1/8 (13%) |
+| TS3004b | 3/8 (38%) | 4/8 (50%) | 3/8 (38%) | 3/8 (38%) | 4/8 (50%) |
+| **All three** | **12/28 (43%)** | **11/28 (39%)** | **11/28 (39%)** | **11/28 (39%)** | **12/28 (43%)** |
+
+**Evidence recall per meeting**
+
+|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
+|---|---|---|---|---|---|
+| ES2011b | 6/12 (50%) | 5/10 (50%) | 8/12 (67%) | 8/12 (67%) | 7/12 (58%) |
+| IS1008b | 3/11 (27%) | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
+| TS3004b | 4/16 (25%) | 3/16 (19%) | 5/16 (31%) | 5/16 (31%) | 5/18 (28%) |
+| **All three** | **13/39 (33%)** | **10/28 (36%)** | **15/30 (50%)** | **15/30 (50%)** | **14/32 (44%)** |
+
+Precision and F1 per meeting are in the note of each experiment. The [exp00 note](experiments/exp00_zero_shot_pilot/NOTE.md#gold-items-by-meeting)
+lists all 28 gold items and shows which experiment found which.
+
+**What the numbers say:**
+- **Recall hardly moves:** 39% to 43% in all five experiments. One gold item more or less is 4 points and can be chance.
+- **The ledger helps precision, not recall.** exp02 finds as many gold items as exp01 but writes 13 items fewer, so F1 rises from
+  23% to 27%.
+- **Evidence recall is higher with the ledger** (exp01 36%, exp02 50%), but part of that is a different set of found items. On the 9
+  items both found it is 10 against 12 of 26 lines.
+- **Problems are the weakest type:** at most 1 of 7 is found.
+- **IS1008b is the weakest meeting:** 3 of its 8 gold items are the tasks to present a concept next time, and no experiment
+  finds them. Its evidence recall of 100% is a single item with two lines.
 
 ### What we conclude
 1. **Keep the ledger.** It removes repeats and contradictions for 14% more prompt tokens and no extra time.
@@ -86,7 +135,8 @@ The same in numbers. They were **counted by hand by one reader (Claude); they ar
    of them the mistake happens while the model reads the chunk: it writes nothing, picks another type, or words it wrongly. The
    full list is in the [exp02 note](experiments/exp02_ledger_pilot/NOTE.md#where-the-gold-items-were-lost).
 3. **Our best setup is exp03:** the ledger, the tolerant quote check, and `v001` of every prompt.
-4. **We cannot show yet that the worked examples help.** Zero-shot (exp00) finds as much. We keep them until dev decides.
+4. **We cannot show yet that the worked examples help.** Zero-shot (exp00) finds as many items. It cites a little less of the gold
+   evidence: 11 against 13 of 28 lines, on the 10 items both found. We keep the examples until dev decides.
 5. **We stop changing prompts on the pilot.** Three meetings are too few: all five experiments find 11 or 12 gold items, so the
    differences can be chance, and we would only fit the prompt to these meetings.
 
@@ -147,14 +197,16 @@ into the prompt.
 - One bad operation is rejected alone, and a chunk that fails twice is skipped — one mistake must not cost a meeting.
 - Reference run with the ledger hidden (exp01) — B0 reads the whole meeting, so B0 against the ledger would mix the
   effect of chunking with the effect of the ledger.
+- Recall, precision and F1 counted by hand until the evaluator exists — `PROTOCOL.md` wants numbers from `score.py` only, but the
+  team needs to see now how the experiments differ. They are marked as hand-read everywhere and will be replaced by scores.
 - Evidence = the utterances the writer cites, until task C's retrieval and selection exist — provisional, but it lets
   runs be scored.
 
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: the ledger writer without worked examples (pilot) | `2026-12-25_2230_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | About as good as with them: 54 items, 1 repeated topic; 12 of 28 gold items found, 4 in part (read by hand) | run done, not scored |
-| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; 11 of 28 gold items found, 6 in part (read by hand) | run done, not scored |
-| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; 11 of 28 gold items found, 7 in part (read by hand) | run done, not scored |
-| [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items, gold items found unchanged (read by hand) | run done, not scored |
-| [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Do clearer item definitions bring back gold items recorded as another type (pilot)? | `2026-12-25_0006_exp04_items_v002_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | No: 1 of 5 targeted items, 3 repeated topics; 12 of 28 gold items found, 8 in part (read by hand) | run done, not scored |
+| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: the ledger writer without worked examples (pilot) | `2026-12-25_2230_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | About as good as with them: 54 items, 1 repeated topic; item recall 43%, F1 29%; evidence recall 33% (read by hand) | run done, not scored |
+| [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; item recall 39%, F1 23%; evidence recall 36% (read by hand) | run done, not scored |
+| [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; item recall 39%, F1 27%; evidence recall 50% (read by hand) | run done, not scored |
+| [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items; item recall 39%, F1 27%; evidence recall 50% (read by hand) | run done, not scored |
+| [exp04](experiments/exp04_items_v002_pilot/NOTE.md) | Do clearer item definitions bring back gold items recorded as another type (pilot)? | `2026-12-25_0006_exp04_items_v002_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | No: 1 of 5 targeted items, 3 repeated topics; item recall 43%, F1 28%; evidence recall 44% (read by hand) | run done, not scored |

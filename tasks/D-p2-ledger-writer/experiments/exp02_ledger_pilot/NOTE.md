@@ -54,6 +54,16 @@ task), TS3004b D8 (an idea left open). Borderline: IS1008b D5 (one person's pref
 **Not used:** `mention` and `cancel`. The model used `update` for recaps too. Updated descriptions grow: TS3004b D5 went from
 13 words to 33, because each update added reasons.
 
+### Recall, precision and F1 per meeting
+Counted by hand by one reader (Claude), not a score. The terms are explained in the [task README](../../README.md#results).
+
+| | Item recall | Item precision | Item F1 | Evidence recall | Evidence precision | Evidence F1 |
+|---|---|---|---|---|---|---|
+| ES2011b | 7/12 (58%) | 7/19 (37%) | 45% | 8/12 (67%) | 8/15 (53%) | 59% |
+| IS1008b | 1/8 (13%) | 1/16 (6%) | 8% | 2/2 (100%) | 2/2 (100%) | 100% |
+| TS3004b | 3/8 (38%) | 3/19 (16%) | 22% | 5/16 (31%) | 5/17 (29%) | 30% |
+| **All three** | 11/28 (39%) | 11/54 (20%) | 27% | 15/30 (50%) | 15/34 (44%) | 47% |
+
 ## Where the gold items were lost
 17 of the 28 gold items were missed or found only in part. Each was traced through `pred_info`: what the ledger showed, what
 the model proposed in that chunk, and what the checks did with it. "exp01" says whether the run without the ledger failed too.
