@@ -1,5 +1,5 @@
-# Task E, exp00: parallel chunks, zero-shot (no worked examples), merge off (pilot split).
-# Full copy of exp01. Changed: name, ledger.prefix (no examples), ledger.tolerant_quotes (on), ledger.merge_model (off).
+# Task E, exp00: parallel chunks + merge by entailment, zero-shot (no worked examples), on the pilot split.
+# Full copy of exp01. Changed: name, ledger.prefix (no examples).
 name: exp00_zero_shot_pilot
 dataset:
   name: ami
@@ -21,9 +21,8 @@ pipeline:
     speakers: prompts/p2_ledger/speakers/v001.md
     view: null                           # the model does not see the ledger
     check_quotes: true                   # reject an operation whose quote is not in its evidence
-    tolerant_quotes: true                # also accept real quotes with "..." or a repaired stutter
     chunk_tokens: 4000
-    merge_model: null                    # off: we read what the model writes, not what the merge makes of it
+    merge_model: microsoft/deberta-large-mnli   # merge items of one type that entail each other; needs uv sync --extra entailment
 llm:
   base_url: http://127.0.0.1:8001/v1     # llama-server started inside the Colab runtime (no tunnel)
   api_key_env: LLM_API_KEY               # name of the env var holding the key (local server: any value)

@@ -33,9 +33,9 @@ Baseline built: every chunk written on its own, then duplicates merged by an ent
 exp01 ran on the pilot and was read by hand: there were only 2 duplicates in 67 items, and 2 of the 3 merges were wrong, so
 the merge should not run on dev unchanged. Most items are valid, but the writer misses
 some tasks and problems, and the quote check rejects real items.
-**Next:** exp00, the same writer zero-shot (no worked examples, merge off). We skipped this starting point; it shows which
-mistakes are the model's own. Prompts are changed only after that, together with Abo Dief because they are shared, and
-compared on dev.
+**Next:** exp00, the same writer and merge, zero-shot (no worked examples), as task D did with its ledger. We skipped this
+starting point; it shows which mistakes are the model's own. Prompts are changed only after that, together with Abo Dief
+because they are shared, and compared on dev.
 
 Waiting on: the evaluator and judge (task A) for any score; retrieval and selection (task C) for the final comparison.
 
@@ -56,10 +56,11 @@ a new version for both of us.
   annotator's selective summary, so many correct items have no gold (design, §13.9). Extra items are checked by hand.
 - Prompt rules come from the item definitions, not from patterns in AMI — its meetings are scripted role play, so a rule
   such as "tasks come at the end" would fit AMI and not our own meetings.
-- Zero-shot before any change to the writer (exp00) — with task D's three runs it completes the comparison of examples or none,
-  ledger or none, so a mistake can be traced to the model, the examples or the ledger.
-- Task D's `tolerant_quotes` is on from exp00 — the exact check rejected 2 of 69 items in exp01, both real. Replayed on exp01's
-  69 quotes, the tolerant check accepts all of them and rejects every one in which a word is replaced by an invented one.
+- Zero-shot with the merge before any change to the writer (exp00) — the counterpart of task D's zero-shot with the ledger, so
+  the two methods are compared from the same starting point.
+- exp00 and exp01 use the exact quote check, as task D's exp00 — so the examples, or the ledger, are the only difference. The
+  exact check rejected 2 of 69 items in exp01, both real. Task D's `tolerant_quotes` accepts all 69 quotes and rejects every
+  one in which a word is replaced by an invented one; it is a switch for a later experiment.
 - Independent chunks + merge as the rival to the ledger — BooookScore: hierarchical merging beat incremental
   updating on every error type except inconsistency, and weaker models lost far more with incremental (a drop
   of 6.6 points for GPT-4, about 17 for GPT-3.5 and Mixtral), because each hierarchical call does one simple job.
@@ -95,5 +96,5 @@ a new version for both of us.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | What does the model get right and wrong zero-shot, every chunk on its own (pilot)? | — | — | planned |
+| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: how far do independent chunks + merge get zero-shot, without worked examples (pilot)? | — | — | planned |
 | [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 11 of 28 gold items found, 6 in part; 59 of 67 items valid; 3 merged, 2 of them wrong (read by hand) | run done, not scored |
