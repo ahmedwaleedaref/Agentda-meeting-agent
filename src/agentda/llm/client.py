@@ -84,7 +84,8 @@ def chat(messages: list[Message], cfg: LLMConfig) -> tuple[str, dict[str, Any]]:
     """Send one chat completion request, or return the cached response.
 
     Returns ``(text, usage)``; ``usage`` has ``prompt_tokens``, ``completion_tokens``,
-    ``latency_s``, ``cache_hit`` and ``finish_reason`` (``"length"`` = cut off by ``max_tokens``).
+    ``latency_s``, ``cache_hit``, ``finish_reason`` (``"length"`` = cut off by ``max_tokens``) and
+    ``cache_key`` (the full prompt and answer are in ``.cache/llm/<cache_key>.json``).
     On a cache hit the token counts are those of the original call and ``latency_s`` is 0.
     Only ``message.content`` is returned; separate reasoning output (thinking models) is ignored.
     """
@@ -99,6 +100,7 @@ def chat(messages: list[Message], cfg: LLMConfig) -> tuple[str, dict[str, Any]]:
             "latency_s": 0.0,
             "cache_hit": True,
             "finish_reason": entry["finish_reason"],
+            "cache_key": key,
         }
         return entry["text"], usage
 
@@ -148,5 +150,6 @@ def chat(messages: list[Message], cfg: LLMConfig) -> tuple[str, dict[str, Any]]:
         "latency_s": round(latency_s, 3),
         "cache_hit": False,
         "finish_reason": choice.finish_reason,
+        "cache_key": key,
     }
     return text, usage

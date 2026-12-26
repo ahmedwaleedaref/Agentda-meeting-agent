@@ -40,8 +40,9 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
     Never raises on bad model output: a chunk whose answer cannot be parsed twice is recorded in
     ``info["failures"]`` and skipped, and the next chunks still run. API errors are raised.
     Returns ``(ann, info)``; besides the usual keys, ``info`` has ``counts`` (summed over meetings in
-    meta.json), ``chunks``, ``items``, ``links``, ``events`` (every operation, applied or rejected) and
-    ``entailed_pairs`` (merged pairs, and pairs in which only one item entails the other).
+    meta.json), the ledger's record (see ``ledger_record``) and ``entailed_pairs`` (merged pairs, and pairs
+    in which only one item entails the other). Every entry of ``info["usage"]`` names the chunk and the
+    attempt of that model call.
     """
     settings = cfg.pipeline.ledger
     if settings is None:
@@ -50,22 +51,31 @@ def run(meeting: Meeting, cfg: RunConfig) -> tuple[MeetingAnn, dict[str, Any]]:
         load_model(settings.merge_model)  # fail before the first LLM call if it is missing; loaded once per run
 
     transcript, id_map = render_transcript(meeting, cfg.pipeline.speaker_info, cfg.pipeline.show_time)
-    texts: dict[str, str] = {}
+
+    texts: dict[str, str] = {}  # short ID -> utterance text
     for short_id, utterance in zip(id_map, meeting.utterances, strict=True):
         texts[short_id] = utterance.text
+
     chunks = plan_chunks(transcript.splitlines(), texts, settings.chunk_tokens)
 
-    ledger = Ledger(enabled=set(settings.operations), check_quotes=settings.check_quotes)
+    ledger = Ledger(
+        enabled=set(settings.operations),
+        check_quotes=settings.check_quotes,
+        tolerant_quotes=settings.tolerant_quotes,
+    )
     template = read_prompt(cfg.pipeline.prompt)
     speakers = render_speakers(meeting)
+
     failures: list[str] = []
     usage: list[dict[str, Any]] = []
 
     for chunk in chunks:
         prompt = build_prompt(template, settings, speakers, ledger, chunk, len(chunks))
-        operations, malformed, errors = ask_for_operations(prompt, cfg.llm, usage)
+        operations, malformed, errors = ask_for_operations(prompt, cfg.llm, chunk.number, usage)
+
         for error in errors:
             failures.append(f"chunk {chunk.number}, {error}")
+
         ledger.apply_answer(operations, malformed, chunk)
 
     entailed_pairs: list[ComparedPair] = []
@@ -102,26 +112,25 @@ def build_prompt(
     speakers_part = ""
     if settings.speakers is not None:
         speakers_part = fill_template(read_prompt(settings.speakers), {"speakers": speakers})
+
     ledger_part = ""
     if settings.view is not None:
         ledger_part = fill_template(read_prompt(settings.view), {"ledger": render_view(ledger)})
 
-    return fill_template(
-        template,
-        {
-            "prefix": join_prompts(settings.prefix),
-            "operations": join_prompts(list(settings.operations.values())),
-            "speakers_part": speakers_part,
-            "ledger_part": ledger_part,
-            "chunk_number": str(chunk.number),
-            "n_chunks": str(n_chunks),
-            "chunk": "\n".join(chunk.lines),
-        },
-    )
+    values = {
+        "prefix": join_prompts(settings.prefix),
+        "operations": join_prompts(list(settings.operations.values())),
+        "speakers_part": speakers_part,
+        "ledger_part": ledger_part,
+        "chunk_number": str(chunk.number),
+        "n_chunks": str(n_chunks),
+        "chunk": "\n".join(chunk.lines),
+    }
+    return fill_template(template, values)
 
 
 def ask_for_operations(
-    prompt: str, llm: LLMConfig, usage: list[dict[str, Any]]
+    prompt: str, llm: LLMConfig, chunk_number: int, usage: list[dict[str, Any]]
 ) -> tuple[list[Operation], list[MalformedOperation], list[str]]:
     """Call the model, with one retry if the answer cannot be parsed. Adds each call to ``usage``.
 
@@ -129,32 +138,46 @@ def ask_for_operations(
     """
     messages: list[Message] = [{"role": "user", "content": prompt}]
     errors: list[str] = []
+
     for attempt in range(1, MAX_ATTEMPTS + 1):
         text, call_usage = chat(messages, llm)
-        usage.append(call_usage)
+
+        call_record: dict[str, Any] = {"chunk": chunk_number, "attempt": attempt}
+        call_record.update(call_usage)
+        usage.append(call_record)
+
         try:
             operations, malformed = parse_operations(text)
+            return operations, malformed, errors
         except ValueError as error:
             message = f"attempt {attempt}: {error}"
             if call_usage["finish_reason"] == "length":
                 message += " (output cut off at max_tokens)"
             errors.append(message)
+
+            # Show the model its own answer and what was wrong with it, then try again.
             messages.append({"role": "assistant", "content": text})
             messages.append({"role": "user", "content": RETRY_MESSAGE.format(error=error)})
-        else:
-            return operations, malformed, errors
+
     return [], [], errors
 
 
 def count_operations(ledger: Ledger, n_chunks: int) -> dict[str, int]:
     """Counts for meta.json: chunks, items (merged ones included), proposed operations, applied per type,
     rejected per reason."""
-    counts = {"chunks": n_chunks, "items": len(ledger.items), "merged": 0}
+    n_merged = 0
     for item in ledger.items.values():
         if item.merged_into is not None:
-            counts["merged"] += 1
-    counts["operations"] = len(ledger.events)
-    counts["rejected"] = 0
+            n_merged += 1
+
+    counts = {
+        "chunks": n_chunks,
+        "items": len(ledger.items),
+        "merged": n_merged,
+        "operations": len(ledger.events),
+        "rejected": 0,
+    }
+
     for event in ledger.events:
         if event.rejected is None:
             key = f"applied_{event.operation['op']}"
@@ -162,19 +185,40 @@ def count_operations(ledger: Ledger, n_chunks: int) -> dict[str, int]:
             counts["rejected"] += 1
             key = f"rejected_{event.rejected}"
         counts[key] = counts.get(key, 0) + 1
+
+        if event.tolerated_quote:
+            counts["tolerated_quotes"] = counts.get("tolerated_quotes", 0) + 1
+
     return counts
 
 
-def ledger_record(ledger: Ledger, chunks: list[Chunk]) -> dict[str, list[dict[str, Any]]]:
-    """The ledger's final state and history as plain data, for ``pred_info`` and error analysis."""
-    record: dict[str, list[dict[str, Any]]] = {"chunks": [], "items": [], "links": [], "events": []}
+def ledger_record(ledger: Ledger, chunks: list[Chunk]) -> dict[str, Any]:
+    """The ledger's final state and history as plain data, for ``pred_info`` and error analysis.
+
+    To trace a predicted item: ``output_ids`` gives its ledger ID, ``events`` the operations on that ID
+    with their chunk, and ``usage`` the model call of that chunk.
+    """
+    chunk_records: list[dict[str, Any]] = []
     for chunk in chunks:
         short_ids = list(chunk.texts)
-        record["chunks"].append({"number": chunk.number, "first": short_ids[0], "last": short_ids[-1]})
+        chunk_records.append({"number": chunk.number, "first": short_ids[0], "last": short_ids[-1]})
+
+    item_records: list[dict[str, Any]] = []
     for item in ledger.items.values():
-        record["items"].append(item.model_dump())
+        item_records.append(item.model_dump())
+
+    link_records: list[dict[str, Any]] = []
     for link in ledger.links:
-        record["links"].append(link.model_dump())
+        link_records.append(link.model_dump())
+
+    event_records: list[dict[str, Any]] = []
     for event in ledger.events:
-        record["events"].append(event.model_dump(exclude_none=True))
-    return record
+        event_records.append(event.model_dump(exclude_none=True))
+
+    return {
+        "chunks": chunk_records,
+        "items": item_records,
+        "output_ids": ledger.output_ids(),
+        "links": link_records,
+        "events": event_records,
+    }

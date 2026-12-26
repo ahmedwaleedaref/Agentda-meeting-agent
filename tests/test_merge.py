@@ -165,10 +165,12 @@ def test_parallel_writer_merges_across_chunks(monkeypatch: pytest.MonkeyPatch, m
     assert info["counts"]["items"] == 2
     if merge_model is None:
         assert len(ann.decisions) == 2
+        assert info["output_ids"]["decisions"] == ["D1", "D2"]
         assert info["counts"]["merged"] == 0
         assert info["entailed_pairs"] == []
     else:
         assert len(ann.decisions) == 1
         assert len(ann.decisions[0].evidence) == 2  # u4 and u7, as AMI IDs
+        assert info["output_ids"]["decisions"] == ["D1"]
         assert info["counts"]["merged"] == 1
         assert len(info["entailed_pairs"]) == 1

@@ -6,8 +6,9 @@ from typing import Any
 import pytest
 
 from agentda.ledger.config import LedgerConfig
-from agentda.ledger.ledger import Ledger, find_quote_nearby, normalise, quote_matches
+from agentda.ledger.ledger import Ledger
 from agentda.ledger.operations import OperationName, parse_operations
+from agentda.ledger.quotes import find_quote_nearby, normalise, quote_matches, quote_matches_tolerantly
 from agentda.ledger.view import EMPTY_LEDGER, render_view
 from agentda.pipelines.chunks import Chunk
 from agentda.schema import Meeting
@@ -257,3 +258,118 @@ def test_new_item_is_required() -> None:
 def test_other_operations_need_the_view() -> None:
     with pytest.raises(ValueError, match="view"):
         LedgerConfig(prefix=[], operations={"new_item": "n.md", "mention": "m.md"})
+
+
+# --- history --------------------------------------------------------------------------------------
+
+
+def test_update_logs_what_it_changed(ledger: Ledger) -> None:
+    new_desc = "The cover gets a stronger clip if it is cheap."
+    apply(
+        ledger,
+        CHUNK_2,
+        {"op": "update", "item": "D1", "evidence": ["u5"], "quote": "only if it is cheap", "desc": new_desc},
+    )
+
+    changes = ledger.events[-1].changes
+    assert len(changes) == 2
+    assert changes[0].model_dump() == {
+        "item": "D1",
+        "field": "desc",
+        "before": "The cover gets a stronger clip.",
+        "after": new_desc,
+    }
+    assert changes[1].model_dump() == {
+        "item": "D1",
+        "field": "evidence",
+        "before": ["u2", "u3"],
+        "after": ["u2", "u3", "u5"],
+    }
+
+
+def test_link_logs_that_it_resolved_the_problem(ledger: Ledger) -> None:
+    apply(ledger, CHUNK_2, {"op": "link", "source": "D1", "kind": "resolves", "target": "P1"})
+
+    changes = ledger.events[-1].changes
+    assert len(changes) == 1
+    assert changes[0].model_dump() == {"item": "P1", "field": "status", "before": "open", "after": "resolved"}
+
+
+def test_rejected_operation_logs_no_change(ledger: Ledger) -> None:
+    apply(
+        ledger,
+        CHUNK_2,
+        {"op": "update", "item": "D1", "evidence": ["u5"], "quote": "never said this", "desc": "Something else."},
+    )
+
+    assert ledger.events[-1].rejected == "quote_not_found"
+    assert ledger.events[-1].changes == []
+    assert ledger.items["D1"].desc == "The cover gets a stronger clip."
+
+
+def test_evidence_added_by_the_quote_check_is_logged() -> None:
+    ledger = Ledger(enabled=ALL_OPERATIONS, check_quotes=True)
+    # The model quotes u2 but cites only the "yeah" in u3.
+    apply(ledger, CHUNK_1, new_item("decision", ["u3"], "use a stronger clip", "A stronger clip."))
+
+    assert ledger.events[0].evidence_from_quote == ["u2"]
+    assert ledger.items["D1"].evidence == ["u3", "u2"]
+
+
+# --- tolerant quotes ------------------------------------------------------------------------------
+
+FEATURE = "if you can add the feature , okay , for your uh fabric whatever in your outline design okay , with unbreakable ,"
+
+
+@pytest.mark.parametrize(
+    ("quote", "text"),
+    [
+        # The five quotes that the exact check rejected in exp01 and exp02.
+        ("add the feature ... unbreakable", FEATURE),
+        ("add the feature ... in your outline design", FEATURE),
+        ("remote control ... can be for like universal", "This remote control , okay , it can be for like universal ,"),
+        ("if they meant only use only for television", "if they meant o onl use only for television as in not"),
+        ("a light under the under the numbers", "make uh a light under the under the n under the numbers ?"),
+    ],
+)
+def test_tidied_up_quotes_match_only_tolerantly(quote: str, text: str) -> None:
+    assert not quote_matches(quote, [text])
+    assert quote_matches_tolerantly(quote, [text])
+
+
+@pytest.mark.parametrize(
+    ("quote", "text"),
+    [
+        ("add the feature ... waterproof", FEATURE),  # second part is invented
+        ("unbreakable ... add the feature", FEATURE),  # wrong order
+        ("add the feature in your outline design", FEATURE),  # words left out without "..."
+        ("we will use buttons", "We will not use buttons ."),  # a skipped "not" would turn the meaning around
+        ("use normal buttons", "Use no normal buttons ."),  # "no" is not a cut-off "normal"
+        ("...", FEATURE),  # no words at all
+        ("first ... last", "first " + "word " * 21 + "last"),  # 21 words left out, the limit is 20
+    ],
+)
+def test_invented_quotes_do_not_match_tolerantly(quote: str, text: str) -> None:
+    assert not quote_matches_tolerantly(quote, [text])
+
+
+def test_tolerated_quote_is_accepted_and_logged_only_with_the_switch() -> None:
+    operation = new_item("problem", ["u1"], "battery cover ... falling off", "The battery cover falls off.")
+
+    strict = Ledger(enabled=ALL_OPERATIONS, check_quotes=True)
+    apply(strict, CHUNK_1, operation)
+    assert rejections(strict) == ["quote_not_found"]
+    assert not strict.events[0].tolerated_quote
+
+    tolerant = Ledger(enabled=ALL_OPERATIONS, check_quotes=True, tolerant_quotes=True)
+    apply(tolerant, CHUNK_1, operation)
+    assert rejections(tolerant) == [None]
+    assert tolerant.events[0].tolerated_quote
+
+
+def test_exact_quote_is_not_logged_as_tolerated() -> None:
+    ledger = Ledger(enabled=ALL_OPERATIONS, check_quotes=True, tolerant_quotes=True)
+    apply(ledger, CHUNK_1, new_item("decision", ["u2"], "use a stronger clip", "A stronger clip."))
+
+    assert rejections(ledger) == [None]
+    assert not ledger.events[0].tolerated_quote

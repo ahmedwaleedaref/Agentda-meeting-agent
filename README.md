@@ -15,8 +15,8 @@ How work, experiments and numbers are organised: **[PROTOCOL.md](PROTOCOL.md)**.
 | [A](tasks/A-schema-loaders-eval/README.md) | Schema, loaders and evaluator (also P2's T0 foundation) | Ahmed Walled | in progress — loaders and splits done, evaluator + judge next |
 | [B](tasks/B-standard-baseline/README.md) | Standard zero-shot baseline | Ahmed Walled | in progress — pipeline + prompt v001 done, pilot run done |
 | [C](tasks/C-p2-b0-baseline/README.md) | P2-B0 baseline (T1) | Talaat | not started |
-| [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | in progress — writer built, pilot runs next |
-| [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | in progress — baseline built, pilot run next |
+| [D](tasks/D-p2-ledger-writer/README.md) | P2 sequential writer with a ledger (T2) | Abo Dief | 5 pilot experiments done — **waiting for the evaluator (task A, Ahmed Walled)** |
+| [E](tasks/E-p2-parallel-merge/README.md) | P2 parallel chunks + merge (T3) | Yasser | in progress — pilot run read by hand, zero-shot run next |
 | [F](tasks/F-p2-position-tests/README.md) | Position tests (T4) | Talaat | not started |
 | [G](tasks/G-p2-retrieval-errors/README.md) | Retrieval and selection error analysis (T5) | — | parked until C has output |
 

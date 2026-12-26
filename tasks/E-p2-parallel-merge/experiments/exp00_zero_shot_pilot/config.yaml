@@ -1,0 +1,34 @@
+# Task E, exp00: parallel chunks, zero-shot (no worked examples), merge off (pilot split).
+# Full copy of exp01. Changed: name, ledger.prefix (no examples), ledger.tolerant_quotes (on), ledger.merge_model (off).
+name: exp00_zero_shot_pilot
+dataset:
+  name: ami
+  root: data/AMI
+  split_file: splits/ami.json
+  split: pilot                           # ES2011b, IS1008b, TS3004b (dev)
+  data_version: v1
+pipeline:
+  name: p2_ledger
+  prompt: prompts/p2_ledger/frame/v001.md
+  speaker_info: false                    # roles are in the speaker list instead: plain lines are ~40% shorter
+  show_time: false
+  ledger:
+    prefix:                              # shared with task D, joined in this order; no examples = zero-shot
+      - prompts/p2_prefix/task/v001.md
+      - prompts/p2_prefix/items/v001.md
+    operations:
+      new_item: prompts/p2_ledger/operations/new_item/v001.md
+    speakers: prompts/p2_ledger/speakers/v001.md
+    view: null                           # the model does not see the ledger
+    check_quotes: true                   # reject an operation whose quote is not in its evidence
+    tolerant_quotes: true                # also accept real quotes with "..." or a repaired stutter
+    chunk_tokens: 4000
+    merge_model: null                    # off: we read what the model writes, not what the merge makes of it
+llm:
+  base_url: http://127.0.0.1:8001/v1     # llama-server started inside the Colab runtime (no tunnel)
+  api_key_env: LLM_API_KEY               # name of the env var holding the key (local server: any value)
+  model: unsloth/Qwen3.8-27B-UD-Q4_K_XL  # = file Qwen3.8-27B-UD-Q4_K_XL.gguf in unsloth/Qwen3.8-27B-GGUF
+  temperature: 0.0
+  max_tokens: 4096
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}   # thinking off
+  hardware: Colab L4, llama.cpp v1.1.1 CUDA, Unsloth UD-Q4_K_XL GGUF, ctx 49152   # the notebook checks this

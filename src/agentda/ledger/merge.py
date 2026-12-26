@@ -10,7 +10,8 @@ from itertools import combinations
 from pydantic import BaseModel
 
 from agentda.ledger.entailment import entailment_labels
-from agentda.ledger.ledger import LedgerItem, normalise
+from agentda.ledger.ledger import LedgerItem
+from agentda.ledger.quotes import normalise
 from agentda.schema import Meeting
 
 

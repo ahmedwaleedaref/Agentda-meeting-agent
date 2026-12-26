@@ -85,9 +85,11 @@ class MalformedOperation(BaseModel):
 def _first_error(error: ValidationError) -> str:
     """The first validation error as ``new_item: desc: message``."""
     first = error.errors()[0]
+
     location = ""
     for part in first["loc"]:
         location += f"{part}: "
+
     return location + first["msg"]
 
 
@@ -114,9 +116,12 @@ def parse_operations(text: str) -> tuple[list[Operation], list[MalformedOperatio
 
     operations: list[Operation] = []
     malformed: list[MalformedOperation] = []
+
     for entry in entries:
         try:
-            operations.append(_OPERATION_ADAPTER.validate_python(entry))
+            operation = _OPERATION_ADAPTER.validate_python(entry)
+            operations.append(operation)
         except ValidationError as error:
             malformed.append(MalformedOperation(raw=entry, error=_first_error(error)))
+
     return operations, malformed

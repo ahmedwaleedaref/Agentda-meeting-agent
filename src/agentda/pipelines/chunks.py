@@ -34,17 +34,22 @@ def plan_chunks(lines: list[str], texts: dict[str, str], chunk_tokens: int) -> l
     total_chars = 0
     for line in lines:
         total_chars += len(line) + 1  # + newline
+
     n_chunks = math.ceil(total_chars / (chunk_tokens * CHARS_PER_TOKEN))
     target_chars = total_chars / n_chunks
 
-    chunks: list[Chunk] = [Chunk(number=1, lines=[], texts={})]
-    chars_before = 0
+    current = Chunk(number=1, lines=[], texts={})
+    chunks: list[Chunk] = [current]
+    chars_before = 0  # characters in all lines placed so far
+
     for line, short_id in zip(lines, texts, strict=True):
-        current = chunks[-1]
-        if current.lines and chars_before >= target_chars * current.number:
+        current_is_full = chars_before >= target_chars * current.number
+        if current.lines and current_is_full:
             current = Chunk(number=current.number + 1, lines=[], texts={})
             chunks.append(current)
+
         current.lines.append(line)
         current.texts[short_id] = texts[short_id]
         chars_before += len(line) + 1
+
     return chunks
