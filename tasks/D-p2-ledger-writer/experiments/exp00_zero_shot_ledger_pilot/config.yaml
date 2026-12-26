@@ -1,6 +1,6 @@
 # exp00: the sequential writer with its ledger, zero-shot (no worked examples), on the pilot split.
 # Full copy of configs/base/p2_ledger_ami.yaml. Changed: name, ledger.prefix (no examples).
-name: exp00_zero_shot_pilot
+name: exp00_zero_shot_ledger_pilot
 dataset:
   name: ami
   root: data/AMI

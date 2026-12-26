@@ -1,4 +1,4 @@
-# exp00 — zero_shot_pilot
+# exp00 — zero_shot_ledger_pilot
 
 **Question:** how far does the ledger writer get with instructions only, zero-shot? It is the starting point of this task's
 experiments: exp02 is the same setup plus five worked examples, so the difference between them is what the examples add.
@@ -13,10 +13,14 @@ judge — (scored later) · greedy · pilot · v1
 
 It was run after exp04; the number shows its place in the story, not the date.
 
+**This run uses the ledger.** "Zero-shot" means only that the prompt has no worked examples. The run without a ledger is
+[exp01](../exp01_no_ledger_pilot/NOTE.md). The experiment was first called `exp00_zero_shot_pilot`; the run folder keeps that
+name, because runs are never edited.
+
 ## Result
 Counts from `meta.json`, next to exp02:
 
-| | exp00, zero-shot | exp02, with 5 examples |
+| | exp00, ledger, zero-shot | exp02, ledger, with 5 examples |
 |---|---|---|
 | Items | 54 | 54 |
 | … decisions / problems / action items | 35 / 11 / 8 | 35 / 11 / 8 |

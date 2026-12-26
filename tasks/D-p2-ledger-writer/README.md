@@ -61,12 +61,23 @@ whether this memory is worth it.
 
 ### The five experiments in brief
 All five experiments use the same three pilot meetings and the same model. Each changes one thing. The annotators' own list for
-these meetings, the **gold items**, has 28 entries. The main line is exp00 → exp02 → exp03 → exp04; exp01 is a side test without
-the ledger.
+these meetings, the **gold items**, has 28 entries. The main line is exp00 → exp02 → exp03 → exp04. **Only exp01 has no ledger**;
+it is a side test to see what the ledger does.
+
+| | Ledger | Worked examples in the prompt | Quote check | Item definitions |
+|---|---|---|---|---|
+| exp00, zero-shot ledger | yes | **no** | exact | v001 |
+| exp01, no ledger | **no** | yes | exact | v001 |
+| exp02, ledger | yes | yes | exact | v001 |
+| exp03, tolerant quotes | yes | yes | **tolerant** | v001 |
+| exp04, new definitions | yes | yes | tolerant | **v002** |
+
+To see what the examples do, compare exp00 with exp02. To see what the ledger does, compare exp01 with exp02. exp00 and exp01
+differ in both, so comparing them directly does not show which one made the difference.
 
 | | We asked | We found |
 |---|---|---|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | How far does the ledger get with instructions only, without worked examples (zero-shot)? | About as far as with them. The examples change how problems are worded, not clearly what is found. |
+| [exp00](experiments/exp00_zero_shot_ledger_pilot/NOTE.md) | How far does the ledger get with instructions only, without worked examples (zero-shot)? | About as far as with them. The examples change how problems are worded, not clearly what is found. |
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | What happens without the ledger? | The model repeats itself, and keeps old decisions next to the new ones: the remote is "for people over forty" *and* "for people under forty". |
 | [exp02](experiments/exp02_ledger_pilot/NOTE.md) | With worked examples: what changes when the model sees the ledger? | No more repeats, and the changed decision is corrected. But it finds just as many gold items as before. |
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Our quote check threw away real items. Does a more tolerant check fix that? | Yes, all three came back. But the model then left out two others, so the total hardly changed. |
@@ -83,7 +94,7 @@ These numbers were **counted by hand by one reader (Claude). They are not scores
 
 **All three meetings together**
 
-|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
+|  | exp00<br>ledger, zero-shot | exp01<br>**no ledger**, examples | exp02<br>ledger, examples | exp03<br>ledger, tolerant quotes | exp04<br>ledger, new definitions |
 |---|---|---|---|---|---|
 | **Item recall** | **12/28 (43%)** | **11/28 (39%)** | **11/28 (39%)** | **11/28 (39%)** | **12/28 (43%)** |
 | … decisions | 9/14 | 9/14 | 8/14 | 8/14 | 8/14 |
@@ -100,7 +111,7 @@ These numbers were **counted by hand by one reader (Claude). They are not scores
 
 **Item recall per meeting**
 
-|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
+|  | exp00<br>ledger, zero-shot | exp01<br>**no ledger**, examples | exp02<br>ledger, examples | exp03<br>ledger, tolerant quotes | exp04<br>ledger, new definitions |
 |---|---|---|---|---|---|
 | ES2011b | 7/12 (58%) | 6/12 (50%) | 7/12 (58%) | 7/12 (58%) | 7/12 (58%) |
 | IS1008b | 2/8 (25%) | 1/8 (13%) | 1/8 (13%) | 1/8 (13%) | 1/8 (13%) |
@@ -109,14 +120,14 @@ These numbers were **counted by hand by one reader (Claude). They are not scores
 
 **Evidence recall per meeting**
 
-|  | exp00<br>zero-shot | exp01<br>no ledger | exp02<br>ledger | exp03<br>tolerant quotes | exp04<br>new definitions |
+|  | exp00<br>ledger, zero-shot | exp01<br>**no ledger**, examples | exp02<br>ledger, examples | exp03<br>ledger, tolerant quotes | exp04<br>ledger, new definitions |
 |---|---|---|---|---|---|
 | ES2011b | 6/12 (50%) | 5/10 (50%) | 8/12 (67%) | 8/12 (67%) | 7/12 (58%) |
 | IS1008b | 3/11 (27%) | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) | 2/2 (100%) |
 | TS3004b | 4/16 (25%) | 3/16 (19%) | 5/16 (31%) | 5/16 (31%) | 5/18 (28%) |
 | **All three** | **13/39 (33%)** | **10/28 (36%)** | **15/30 (50%)** | **15/30 (50%)** | **14/32 (44%)** |
 
-Precision and F1 per meeting are in the note of each experiment. The [exp00 note](experiments/exp00_zero_shot_pilot/NOTE.md#gold-items-by-meeting)
+Precision and F1 per meeting are in the note of each experiment. The [exp00 note](experiments/exp00_zero_shot_ledger_pilot/NOTE.md#gold-items-by-meeting)
 lists all 28 gold items and shows which experiment found which.
 
 **What the numbers say:**
@@ -205,7 +216,7 @@ into the prompt.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: the ledger writer without worked examples (pilot) | `2026-12-25_2230_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | About as good as with them: 54 items, 1 repeated topic; item recall 43%, F1 29%; evidence recall 33% (read by hand) | run done, not scored |
+| [exp00](experiments/exp00_zero_shot_ledger_pilot/NOTE.md) | Starting point: the ledger writer, zero-shot: with the ledger, without worked examples (pilot) | `2026-12-25_2230_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | About as good as with them: 54 items, 1 repeated topic; item recall 43%, F1 29%; evidence recall 33% (read by hand) | run done, not scored |
 | [exp01](experiments/exp01_no_ledger_pilot/NOTE.md) | Reference: the same writer with the ledger hidden (pilot) | `2026-12-25_0104_exp01_no_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 67 items, 9 repeated topics; item recall 39%, F1 23%; evidence recall 36% (read by hand) | run done, not scored |
 | [exp02](experiments/exp02_ledger_pilot/NOTE.md) | Does showing the ledger remove duplicates across chunks (pilot)? | `2026-12-25_0104_exp02_ledger_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 54 items, no repeated topics; item recall 39%, F1 27%; evidence recall 50% (read by hand) | run done, not scored |
 | [exp03](experiments/exp03_tolerant_quotes_pilot/NOTE.md) | Does the tolerant quote check bring back the items exp02 lost (pilot)? | `2026-12-24_2347_exp03_tolerant_quotes_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | All 3 back, but the model leaves out 2 others later; 55 items; item recall 39%, F1 27%; evidence recall 50% (read by hand) | run done, not scored |
