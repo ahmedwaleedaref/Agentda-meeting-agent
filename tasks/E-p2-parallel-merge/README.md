@@ -30,12 +30,14 @@ to keep and why.
 ## Status
 Baseline built: every chunk written on its own, then duplicates merged by an entailment model. Tested without an LLM
 (`tests/test_merge.py`); the merge itself is checked on gold items (`scripts/check_merge.py`).
-exp01 ran on the pilot and was read by hand: there were only 2 duplicates in 67 items, and 2 of the 3 merges were wrong, so
-the merge should not run on dev unchanged. Most items are valid, but the writer misses
-some tasks and problems, and the quote check rejects real items.
-**Next:** exp00, the same writer and merge, zero-shot (no worked examples), as task D did with its ledger. We skipped this
-starting point; it shows which mistakes are the model's own. Prompts are changed only after that, together with Abo Dief
-because they are shared, and compared on dev.
+Two pilot runs were read by hand: exp00 without and exp01 with the worked examples. Both find 11 of 28 gold items and miss the
+same 11, which task D's zero-shot run with the ledger misses too. The quote check rejects one of them and our
+definition excludes one; the other 9 are lost when the model reads the chunk. Problems are the weakest type: none of 7 is
+found in full.
+Real duplicates are rare: 2 in exp01, none in exp00. Of the 4 merges in both runs 3 were wrong, so the merge should not run on
+dev unchanged.
+**Next:** how the model reads the chunk, together with Abo Dief because the prompts are shared. `v001` is used, so a change is a
+`v002` file, and prompts are compared on dev.
 
 Waiting on: the evaluator and judge (task A) for any score; retrieval and selection (task C) for the final comparison.
 
@@ -77,8 +79,8 @@ a new version for both of us.
   [Semantic Uncertainty](https://arxiv.org/abs/2302.09664), ICLR 2023: they group answers that mean the same this way, with a
   DeBERTa-large model fine-tuned on MNLI. No threshold to choose: the model's top label decides. They compared short answers
   to one question, not meeting items, so we checked it on dev first (`scripts/check_merge.py`): of 290 pairs of different gold
-  items of the same type, it joins none, and 3 entail in one direction only. On real output (exp01) it found 1 of 2
-  duplicates and joined 2 wrong pairs.
+  items of the same type, it joins none, and 3 entail in one direction only. On real output (exp00, exp01) it found 1 of 2
+  duplicates and made 3 wrong merges, one of them in both runs.
 - Two items are duplicates only if neither says something the other does not — a merge that drops a detail loses a
   decision. It is also what the both-directions rule tests.
 - One-way entailment is logged, not merged — one item says more than the other, so they are separate.
@@ -96,5 +98,5 @@ a new version for both of us.
 ## Experiments
 | Exp | Question | Runs (predict · score) | Result | Status |
 |-----|----------|------------------------|--------|--------|
-| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: how far do independent chunks + merge get zero-shot, without worked examples (pilot)? | — | — | planned |
-| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 11 of 28 gold items found, 6 in part; 59 of 67 items valid; 3 merged, 2 of them wrong (read by hand) | run done, not scored |
+| [exp00](experiments/exp00_zero_shot_pilot/NOTE.md) | Starting point: how far do independent chunks + merge get zero-shot, without worked examples (pilot)? | `2026-12-26_1110_exp00_zero_shot_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | As good as with them: 11 of 28 gold items found, 6 in part; 61 of 67 items valid; 1 merged, wrongly (read by hand) | run done, not scored |
+| [exp01](experiments/exp01_entailment_merge_pilot/NOTE.md) | Does merging by entailment remove the duplicates of independent chunks (pilot)? | `2026-12-22_2253_exp01_entailment_merge_pilot_Qwen3.8-27B-UD-Q4_K_XL` · — | 11 of 28 gold items found, 6 in part; 58 of 67 items valid; 3 merged, 2 of them wrong (read by hand) | run done, not scored |
